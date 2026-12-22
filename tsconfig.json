@@ -1,20 +1,27 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
+    /* Core Strict Controls */
     "strict": true,
+    "noUncheckedIndexedAccess": true,
+
+    /* Code Quality Flags */
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    /* Modern Architecture & Module Rules */
+    "moduleDetection": "force",
+    "verbatimModuleSyntax": true,
+    "exactOptionalPropertyTypes": true,
+
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@/assets/*": [
-        "./assets/*"
-      ]
-    }
+      "@/*": ["./src/*"],
+      "@/assets/*": ["./assets/*"]
+    },
+
+    "types": ["wicg-file-system-access"]
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
-  ]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

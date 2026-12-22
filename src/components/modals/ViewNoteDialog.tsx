@@ -1,4 +1,4 @@
-import { Platform, useWindowDimensions } from "react-native";
+import { Platform } from "react-native";
 import { Button, Dialog, Portal, Text } from "react-native-paper";
 
 interface ViewNoteDialogProp {
@@ -12,8 +12,6 @@ export default function ViewNoteDialog({
   visible,
   onDismiss,
 }: ViewNoteDialogProp) {
-  const { width } = useWindowDimensions();
-  const isLargeScreen = width >= 768;
   const isWeb = Platform.OS === "web";
 
   return (
