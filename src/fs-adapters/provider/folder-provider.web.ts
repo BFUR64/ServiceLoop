@@ -10,7 +10,7 @@ import {
   type FolderProvider,
   type LoadFileError,
   type SaveFileError,
-} from "./folder-provider";
+} from "./folder-provider.interface";
 
 export const FILE_NAME = "service-loop.json";
 

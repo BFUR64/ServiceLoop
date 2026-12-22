@@ -16,6 +16,8 @@
     "verbatimModuleSyntax": true,
     "exactOptionalPropertyTypes": true,
 
+    "moduleSuffixes": [".web", ".native", ""],
+
     "paths": {
       "@/*": ["./src/*"],
       "@/assets/*": ["./assets/*"]

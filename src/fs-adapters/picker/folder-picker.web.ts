@@ -9,7 +9,7 @@ import {
   type FolderAvailableError,
   type FolderPicker,
   type PickerRequestError,
-} from "./folder-picker";
+} from "./folder-picker.interface";
 
 export class WebFolderPicker implements FolderPicker {
   persistence: WebFolderPersistence;

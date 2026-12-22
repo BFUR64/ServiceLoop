@@ -1,4 +1,4 @@
-import { VehicleData } from "@/models/service-data";
+import type { VehicleData } from "@/models/service-data";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";

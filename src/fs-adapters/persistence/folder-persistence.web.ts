@@ -5,7 +5,7 @@ import {
   FolderRequestErrorCode,
   type FolderPersistence,
   type FolderRequestError,
-} from "./folder-persistence";
+} from "./folder-persistence.interface";
 
 export const HandleErrorCode = {
   NOT_FOUND: "NOT_FOUND",

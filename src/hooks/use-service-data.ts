@@ -1,4 +1,4 @@
-import { ServiceData } from "@/models/service-data";
+import type { ServiceData } from "@/models/service-data";
 import { useSyncExternalStore } from "react";
 
 export function useServiceData() {

@@ -1,5 +1,5 @@
 import { useServiceData } from "@/hooks/use-service-data";
-import {
+import type {
   IntervalTime,
   MaintenanceItem,
   TaskItem,

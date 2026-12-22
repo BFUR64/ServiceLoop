@@ -1,4 +1,4 @@
-import { IntervalTime } from "@/models/service-data";
+import type { IntervalTime } from "@/models/service-data";
 
 export function convertToDay(
   unit: IntervalTime["unit"],

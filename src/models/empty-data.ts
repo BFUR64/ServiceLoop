@@ -1,4 +1,4 @@
-import { ServiceData } from "./service-data";
+import type { ServiceData } from "./service-data";
 
 export const emptyServiceData: ServiceData = {
   schemaVersion: 1,

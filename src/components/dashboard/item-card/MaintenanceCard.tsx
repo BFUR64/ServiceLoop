@@ -1,4 +1,4 @@
-import { IntervalTime } from "@/models/service-data";
+import type { IntervalTime } from "@/models/service-data";
 import { convertMsToDay, convertToMs } from "@/utils/time-calculator";
 import { View } from "react-native";
 import { Card, ProgressBar, Text } from "react-native-paper";

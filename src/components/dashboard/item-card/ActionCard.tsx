@@ -1,5 +1,5 @@
 import ViewNoteDialog from "@/components/modals/ViewNoteDialog";
-import { ItemType } from "@/models/service-data";
+import type { ItemType } from "@/models/service-data";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { IconButton } from "react-native-paper";

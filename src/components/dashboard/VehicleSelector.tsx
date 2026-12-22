@@ -1,4 +1,4 @@
-import { ServiceData, VehicleData } from "@/models/service-data";
+import type { ServiceData, VehicleData } from "@/models/service-data";
 import { useState } from "react";
 import { Button, Menu, useTheme } from "react-native-paper";
 
