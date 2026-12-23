@@ -1,5 +1,5 @@
-import ViewFSDialog from "@/components/modals/ViewFSDialog";
-import { WarningSnackProvider } from "@/components/snackbars/WarningSnackContext";
+import ViewFsDialog from "@/components/modals/ViewFsDialog";
+import { WarningSnackProvider } from "@/components/snackbars/SnackContext";
 import { bootstrap } from "@/initialization/bootstrap";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -49,7 +49,7 @@ export default function RootLayout() {
   return (
     <PaperProvider theme={theme}>
       <WarningSnackProvider>
-        <ViewFSDialog bootstrapped={bootstrapped} />
+        <ViewFsDialog bootstrapped={bootstrapped} />
 
         <View
           style={[

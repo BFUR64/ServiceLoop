@@ -1,12 +1,22 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useState } from "react";
 import { Platform } from "react-native";
 import { Portal, Snackbar } from "react-native-paper";
 
-type WarningSnackContextType = {
-  showWarningSnack: (message: string, duration?: number) => void;
+export type WarningSnackAction = {
+  label: string;
+  onPress: () => void | Promise<void>;
 };
 
-const WarningSnackContext = createContext<WarningSnackContextType | null>(null);
+export type WarningSnackContextType = {
+  showWarningSnack: (
+    message: string,
+    duration?: number,
+    action?: WarningSnackAction,
+  ) => void;
+};
+
+export const WarningSnackContext =
+  createContext<WarningSnackContextType | null>(null);
 
 export function WarningSnackProvider({
   children,
@@ -16,10 +26,16 @@ export function WarningSnackProvider({
   const [message, setMessage] = useState("");
   const [visible, setVisible] = useState(false);
   const [duration, setDuration] = useState(3000);
+  const [action, setAction] = useState<WarningSnackAction | undefined>();
 
-  function showWarningSnack(message: string, duration = 3000) {
+  function showWarningSnack(
+    message: string,
+    duration = 3000,
+    action?: WarningSnackAction,
+  ) {
     setMessage(message);
     setDuration(duration);
+    setAction(action);
     setVisible(true);
   }
 
@@ -38,14 +54,19 @@ export function WarningSnackProvider({
           visible={visible}
           onDismiss={dismissWarningSnack}
           duration={duration}
-          action={{
-            label: "Hide",
-            onPress: dismissWarningSnack,
-          }}
+          {...(action && {
+            action: {
+              label: action.label,
+              onPress: async () => {
+                await action.onPress();
+                dismissWarningSnack();
+              },
+            },
+          })}
           style={[
             isWeb && {
-              width: "100%",
-              maxWidth: 748,
+              width: "90%",
+              maxWidth: 700,
               alignSelf: "center",
             },
           ]}
@@ -55,14 +76,4 @@ export function WarningSnackProvider({
       </Portal>
     </WarningSnackContext.Provider>
   );
-}
-
-export function useWarningSnack() {
-  const context = useContext(WarningSnackContext);
-
-  if (context === null) {
-    throw new Error("useWarningSnack must be used within WarningSnackProvider");
-  }
-
-  return context;
 }
