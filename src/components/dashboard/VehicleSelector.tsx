@@ -17,6 +17,8 @@ export default function VehicleSelector({
 
   const [visible, setVisible] = useState(false);
 
+  const hasVehicles = serviceData.vehicles.length > 0;
+
   return (
     <Menu
       visible={visible}
@@ -24,13 +26,18 @@ export default function VehicleSelector({
       anchor={
         <Button
           mode="outlined"
+          disabled={!hasVehicles}
           onPress={() => setVisible(true)}
           labelStyle={{ color: theme.colors.onSurface }}
           style={{
             backgroundColor: theme.colors.background,
           }}
         >
-          {vehicle != null ? vehicle.nickname : "Select a Vehicle"}
+          {vehicle != null
+            ? vehicle.nickname
+            : hasVehicles
+              ? "Select a Vehicle"
+              : "No Vehicles"}
         </Button>
       }
     >
