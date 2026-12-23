@@ -1,4 +1,5 @@
 import type { IntervalTime } from "@/models/service-data";
+import { assertNever } from "./assertion";
 
 export function convertToDay(
   unit: IntervalTime["unit"],
@@ -13,6 +14,9 @@ export function convertToDay(
       return value * 30;
     case "year":
       return value * 360;
+
+    default:
+      assertNever(unit);
   }
 }
 
