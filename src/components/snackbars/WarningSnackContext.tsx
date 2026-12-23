@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from "react";
+import { Platform } from "react-native";
 import { Portal, Snackbar } from "react-native-paper";
 
 type WarningSnackContextType = {
@@ -26,6 +27,8 @@ export function WarningSnackProvider({
     setVisible(false);
   }
 
+  const isWeb = Platform.OS === "web";
+
   return (
     <WarningSnackContext.Provider value={{ showWarningSnack }}>
       {children}
@@ -35,6 +38,17 @@ export function WarningSnackProvider({
           visible={visible}
           onDismiss={dismissWarningSnack}
           duration={duration}
+          action={{
+            label: "Hide",
+            onPress: dismissWarningSnack,
+          }}
+          style={[
+            isWeb && {
+              width: "100%",
+              maxWidth: 748,
+              alignSelf: "center",
+            },
+          ]}
         >
           {message}
         </Snackbar>
