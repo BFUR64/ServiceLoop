@@ -27,6 +27,8 @@ export type SaveFileError =
       type: typeof SaveFileErrorCode.INVALID_STATE_ERROR;
     }
   | { type: typeof SaveFileErrorCode.TYPE_MISMATCH_ERROR }
+  | { type: typeof SaveFileErrorCode.NO_MODIFICATION_ALLOWED_ERROR }
+  | { type: typeof SaveFileErrorCode.QUOTA_EXCEED_ERROR }
   | { type: typeof SaveFileErrorCode.ABORT_ERROR };
 
 export const FileExistsErrorCode = {
@@ -40,5 +42,7 @@ export type FileExistsError = {
 export interface FolderProvider {
   loadFile(): Promise<Result<ServiceData, LoadFileError>>;
   saveFile(data: ServiceData): Promise<Result<void, SaveFileError>>;
+
+  //! DEPRECATED: Remove in the future (Just load directly and then handle it there. Removes TOCTCOU)
   fileExists(): Promise<Result<boolean, FileExistsError>>;
 }
