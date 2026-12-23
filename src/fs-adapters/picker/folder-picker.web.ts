@@ -5,10 +5,10 @@ import {
 } from "../persistence/folder-persistence.web";
 import {
   FolderAvailableErrorCode,
-  PickerRequestErrorCode,
+  FolderRequestErrorCode,
   type FolderAvailableError,
   type FolderPicker,
-  type PickerRequestError,
+  type FolderRequestError,
 } from "./folder-picker.interface";
 
 export class WebFolderPicker implements FolderPicker {
@@ -18,7 +18,7 @@ export class WebFolderPicker implements FolderPicker {
     this.persistence = persistence;
   }
 
-  async requestFolder(): Promise<Result<boolean, PickerRequestError>> {
+  async requestFolder(): Promise<Result<boolean, FolderRequestError>> {
     if (!SUPPORTS_FSA) {
       return ok(false);
     }
@@ -36,7 +36,7 @@ export class WebFolderPicker implements FolderPicker {
         }
 
         if (error.name === "SecurityError") {
-          return err({ type: PickerRequestErrorCode.SECURITY_ERROR });
+          return err({ type: FolderRequestErrorCode.SECURITY_ERROR });
         }
       }
 

@@ -6,7 +6,7 @@ export const LoadFileErrorCode = {
   NOT_FOUND_ERROR: "NOT_FOUND_ERROR",
   FILE_CORRUPT_ERROR: "FILE_CORRUPT_ERROR",
   TYPE_MISMATCH_ERROR: "TYPE_MISMATCH_ERROR",
-};
+} as const;
 
 export type LoadFileError =
   | { type: typeof LoadFileErrorCode.INVALID_STATE_ERROR }
@@ -20,7 +20,7 @@ export const SaveFileErrorCode = {
   NO_MODIFICATION_ALLOWED_ERROR: "NO_MODIFICATION_ALLOWED_ERROR",
   QUOTA_EXCEED_ERROR: "QUOTA_EXCEED_ERROR",
   ABORT_ERROR: "ABORT_ERROR",
-};
+} as const;
 
 export type SaveFileError =
   | {
@@ -31,7 +31,7 @@ export type SaveFileError =
 
 export const FileExistsErrorCode = {
   INVALID_STATE_ERROR: "INVALID_STATE_ERROR",
-};
+} as const;
 
 export type FileExistsError = {
   type: typeof FileExistsErrorCode.INVALID_STATE_ERROR;
