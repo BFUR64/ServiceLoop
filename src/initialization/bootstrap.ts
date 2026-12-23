@@ -1,3 +1,7 @@
 import { FolderManager } from "@/fs-adapters/manager/folder-manager";
 
-export const folderManager = new FolderManager();
+export let folderManager: undefined | FolderManager = undefined;
+
+export function bootstrap() {
+  folderManager = new FolderManager();
+}

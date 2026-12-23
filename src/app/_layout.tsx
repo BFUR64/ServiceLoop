@@ -1,3 +1,6 @@
+import ViewFSDialog from "@/components/modals/ViewFSDialog";
+import { WarningSnackProvider } from "@/components/snackbars/WarningSnackContext";
+import { bootstrap } from "@/initialization/bootstrap";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -29,71 +32,83 @@ export default function RootLayout() {
 
   const [mounted, setMounted] = useState(false);
 
+  const [bootstrapped, setBootstrapped] = useState(false);
+
   useEffect(() => {
-    setMounted(true);
+    async function initialize() {
+      await bootstrap();
+      setBootstrapped(true);
+      setMounted(true);
+    }
+
+    initialize();
   }, []);
 
   const theme = mounted && isDark ? MD3DarkTheme : MD3LightTheme;
 
   return (
     <PaperProvider theme={theme}>
-      <View
-        style={[
-          {
-            flex: 1,
-          },
-          isWeb && {
-            width: "100%",
-            backgroundColor: theme.colors.background,
-          },
-        ]}
-      >
-        <Surface
+      <WarningSnackProvider>
+        <ViewFSDialog bootstrapped={bootstrapped} />
+
+        <View
           style={[
             {
               flex: 1,
             },
             isWeb && {
               width: "100%",
-              maxWidth: mounted && isLargeScreen ? 768 : undefined,
-              alignSelf: "center",
+              backgroundColor: theme.colors.background,
             },
           ]}
         >
-          <Stack
-            screenOptions={{
-              headerTintColor: theme.colors.onSurface,
-              headerStyle: { backgroundColor: theme.colors.background },
-              headerShadowVisible: false,
-              headerRight: () =>
-                isDashboard &&
-                mounted && (
-                  <IconButton
-                    icon="cog"
-                    onPress={() => router.navigate("/settings")}
-                  />
-                ),
-            }}
+          <Surface
+            style={[
+              {
+                flex: 1,
+              },
+              isWeb && {
+                width: "100%",
+                maxWidth: mounted && isLargeScreen ? 768 : undefined,
+                alignSelf: "center",
+              },
+            ]}
           >
-            <Stack.Screen name="index" options={{ title: "ServiceLoop" }} />
+            <Stack
+              screenOptions={{
+                headerTintColor: theme.colors.onSurface,
+                headerStyle: { backgroundColor: theme.colors.background },
+                headerShadowVisible: false,
+                headerRight: () =>
+                  isDashboard &&
+                  mounted && (
+                    <IconButton
+                      icon="cog"
+                      onPress={() => router.navigate("/settings")}
+                    />
+                  ),
+              }}
+            >
+              <Stack.Screen name="index" options={{ title: "ServiceLoop" }} />
 
-            <Stack.Screen
-              name="vehicle-editor/index"
-              options={{ title: "Vehicle Edit" }}
-            />
+              <Stack.Screen
+                name="vehicle-editor/index"
+                options={{ title: "Vehicle Edit" }}
+              />
 
-            <Stack.Screen
-              name="vehicle-editor/[id]"
-              options={{ title: "Vehicle Edit" }}
-            />
+              <Stack.Screen
+                name="vehicle-editor/[id]"
+                options={{ title: "Vehicle Edit" }}
+              />
 
-            <Stack.Screen
-              name="settings/index"
-              options={{ title: "Settings" }}
-            />
-          </Stack>
-        </Surface>
-      </View>
+              <Stack.Screen
+                name="settings/index"
+                options={{ title: "Settings" }}
+              />
+            </Stack>
+          </Surface>
+        </View>
+      </WarningSnackProvider>
     </PaperProvider>
   );
 }
