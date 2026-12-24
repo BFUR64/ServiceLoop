@@ -1,16 +1,229 @@
-import { Surface, Text } from "react-native-paper";
+import { useServiceData } from "@/hooks/use-service-data";
+import {
+  addVehicle,
+  removeVehicle,
+  updateVehicle,
+} from "@/state/service-data-mutation";
+import { normalizeOdometer } from "@/utils/input-utils";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import {
+  Button,
+  HelperText,
+  Surface,
+  Text,
+  TextInput,
+  useTheme,
+} from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ConfirmationDialog from "../modals/ConfirmationDialog";
+
+interface VehicleDraft {
+  nickname: string;
+  note: string | null;
+  make: string | null;
+  model: string | null;
+  trim: string | null;
+  year: string | null;
+  engine: string | null;
+  fuel: string | null;
+  currentOdometer: number;
+}
 
 interface VehicleEditorProp {
   vehicleId?: string;
 }
 
 export default function VehicleEditor({ vehicleId }: VehicleEditorProp) {
+  const router = useRouter();
+
+  const serviceData = useServiceData();
+
+  const vehicle = serviceData.vehicles.find(
+    (vehicle) => vehicle.id === vehicleId,
+  );
+
+  const [draft, setDraft] = useState<VehicleDraft>(() => ({
+    nickname: vehicle?.nickname ?? "",
+    note: vehicle?.note ?? null,
+    make: vehicle?.make ?? null,
+    model: vehicle?.model ?? null,
+    trim: vehicle?.trim ?? null,
+    year: vehicle?.year ?? null,
+    engine: vehicle?.engine ?? null,
+    fuel: vehicle?.fuel ?? null,
+    currentOdometer: vehicle?.currentOdometer ?? 0,
+  }));
+
+  const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
+
+  function updateDraft<K extends keyof VehicleDraft>(
+    key: K,
+    value: VehicleDraft[K],
+  ) {
+    setDraft((previous) => ({
+      ...previous,
+      [key]: value,
+    }));
+  }
+
+  function saveVehicle() {
+    if (draft.nickname === "") return;
+
+    if (vehicle != null) {
+      updateVehicle(vehicle.id, draft);
+      router.dismissTo("/");
+      return;
+    }
+
+    const newId = crypto.randomUUID();
+    addVehicle({
+      ...draft,
+      id: newId,
+      taskItems: [],
+      maintenanceItems: [],
+    });
+
+    router.dismissTo("/");
+  }
+
+  function deleteVehicle() {
+    if (vehicle == null) return;
+
+    setDeleteDialogVisible(true);
+  }
+
+  function confirmDeleteVehicle() {
+    if (vehicle == null) return;
+
+    removeVehicle(vehicle.id);
+    setDeleteDialogVisible(false);
+    router.dismissTo("/");
+  }
+
+  const theme = useTheme();
+
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
       <Surface style={{ flex: 1 }}>
-        <Text>Hello World!</Text>
-        {vehicleId != null && <Text>Your id is: {vehicleId}</Text>}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <ScrollView
+            contentContainerStyle={{
+              padding: 16,
+              gap: 24,
+            }}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={{ gap: 20 }}>
+              <Text variant="titleLarge">
+                {vehicle != null ? "Edit Vehicle" : "New Vehicle"}
+              </Text>
+
+              <View>
+                <TextInput
+                  mode="outlined"
+                  label="Name"
+                  value={draft.nickname}
+                  error={draft.nickname === ""}
+                  onChangeText={(text) => {
+                    updateDraft("nickname", text.trim());
+                  }}
+                />
+                <HelperText type="error" visible={draft.nickname === ""}>
+                  Name cannot be empty
+                </HelperText>
+              </View>
+
+              <TextInput
+                mode="outlined"
+                label="Note"
+                value={draft.note ?? ""}
+                onChangeText={(text) => updateDraft("note", text || null)}
+                multiline
+              />
+
+              <TextInput
+                mode="outlined"
+                label="Make"
+                value={draft.make ?? ""}
+                onChangeText={(text) => updateDraft("make", text || null)}
+              />
+
+              <TextInput
+                mode="outlined"
+                label="Model"
+                value={draft.model ?? ""}
+                onChangeText={(text) => updateDraft("model", text || null)}
+              />
+
+              <TextInput
+                mode="outlined"
+                label="Trim"
+                value={draft.trim ?? ""}
+                onChangeText={(text) => updateDraft("trim", text || null)}
+              />
+
+              <TextInput
+                mode="outlined"
+                label="Year"
+                value={draft.year ?? ""}
+                onChangeText={(text) => updateDraft("year", text || null)}
+                keyboardType="numeric"
+              />
+
+              <TextInput
+                mode="outlined"
+                label="Engine"
+                value={draft.engine ?? ""}
+                onChangeText={(text) => updateDraft("engine", text || null)}
+              />
+
+              <TextInput
+                mode="outlined"
+                label="Fuel"
+                value={draft.fuel ?? ""}
+                onChangeText={(text) => updateDraft("fuel", text || null)}
+              />
+
+              <TextInput
+                mode="outlined"
+                label="Odometer (km)"
+                value={String(draft.currentOdometer)}
+                onChangeText={(text) =>
+                  updateDraft("currentOdometer", normalizeOdometer(text))
+                }
+                keyboardType="numeric"
+              />
+            </View>
+            <View style={{ gap: 12 }}>
+              <Button mode="contained" onPress={saveVehicle}>
+                {vehicle != null ? "Save Changes" : "Save Vehicle"}
+              </Button>
+              {vehicle != null && (
+                <Button
+                  mode="contained"
+                  buttonColor={theme.colors.error}
+                  onPress={deleteVehicle}
+                >
+                  Delete Vehicle
+                </Button>
+              )}
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+
+        <ConfirmationDialog
+          title="Delete Vehicle"
+          message={`Are you sure you want to delete "${vehicle?.nickname}"? This cannot be undone.`}
+          visible={deleteDialogVisible}
+          onConfirm={confirmDeleteVehicle}
+          onDismiss={() => setDeleteDialogVisible(false)}
+          confirmLabel="Delete"
+        />
       </Surface>
     </SafeAreaView>
   );
