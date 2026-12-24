@@ -22,11 +22,14 @@ export default function VehicleInformation({
     setCommentVisible(false);
   };
 
+  const noVehicle =
+    vehicleId == null || vehicleId === "undefined" || vehicle == null;
+
   return (
     <>
-      <Card mode="outlined">
+      <Card mode="outlined" style={{ opacity: noVehicle ? 0.75 : 1 }}>
         <Card.Content style={{ padding: 16 }}>
-          {vehicleId == null || vehicle == null ? (
+          {noVehicle ? (
             <Text>Select or add a new vehicle</Text>
           ) : (
             <View
@@ -64,7 +67,10 @@ export default function VehicleInformation({
                   mode="outlined"
                   icon={"pencil"}
                   onPress={() =>
-                    router.navigate(`/vehicle-editor/${vehicleId}`)
+                    router.navigate({
+                      pathname: "/vehicle-editor/[vehicleId]",
+                      params: { vehicleId },
+                    })
                   }
                 />
               </View>

@@ -1,5 +1,5 @@
-import Dashboard from "@/components/dashboard/Dashboard";
+import { Redirect } from "expo-router";
 
 export default function DashboardPage() {
-  return <Dashboard />;
+  return <Redirect href="/undefined" />;
 }

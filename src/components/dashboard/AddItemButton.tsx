@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Button, Text } from "react-native-paper";
 
@@ -6,6 +7,8 @@ interface AddItemButtonProp {
 }
 
 export default function AddItemButton({ vehicleId }: AddItemButtonProp) {
+  const router = useRouter();
+
   return (
     vehicleId && (
       <View
@@ -18,7 +21,16 @@ export default function AddItemButton({ vehicleId }: AddItemButtonProp) {
         <Text variant="titleMedium" style={{ fontWeight: 900 }}>
           Upcoming Work
         </Text>
-        <Button mode="contained" onPress={() => {}}>
+        <Button
+          mode="contained"
+          disabled={vehicleId == undefined || vehicleId === "undefined"}
+          onPress={() =>
+            router.navigate({
+              pathname: "/item-edit/[vehicleId]",
+              params: { vehicleId },
+            })
+          }
+        >
           Add Item
         </Button>
       </View>

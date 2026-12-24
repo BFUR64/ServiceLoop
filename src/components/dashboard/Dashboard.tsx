@@ -6,7 +6,6 @@ import type {
   VehicleData,
 } from "@/models/service-data";
 import { convertMsToDay, convertToDay } from "@/utils/time-calculator";
-import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Divider, Surface, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,18 +16,18 @@ import VehicleSelector from "./VehicleSelector";
 import MaintenanceCard from "./item-card/MaintenanceCard";
 import { TaskCard } from "./item-card/TaskCard";
 
-export default function Dashboard() {
+interface DashboardProp {
+  selectedVehicleId?: string;
+}
+
+export default function Dashboard({ selectedVehicleId }: DashboardProp) {
   const serviceData = useServiceData();
 
-  const [vehicleId, setVehicleId] = useState<string | undefined>(undefined);
+  const vehicleId = selectedVehicleId;
 
-  const [vehicle, setVehicle] = useState<VehicleData | undefined>(undefined);
-
-  useEffect(() => {
-    setVehicle(
-      serviceData.vehicles.find((vehicle) => vehicle.id === vehicleId),
-    );
-  }, [vehicleId]);
+  const vehicle = serviceData.vehicles.find(
+    (vehicle) => vehicle.id === vehicleId,
+  );
 
   const sortedTaskItems = sortTaskItems(vehicle);
   const sortedMaintenanceItems = sortMaintenanceItems(vehicle);
@@ -37,13 +36,13 @@ export default function Dashboard() {
     <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
       <Surface style={{ flex: 1, padding: 16, gap: 8 }}>
         <View style={{ gap: 8 }}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <VehicleSelector
-              serviceData={serviceData}
-              vehicle={vehicle}
-              setVehicleId={setVehicleId}
-            />
-            <AddVehicleButton />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View style={{ flexShrink: 1, minWidth: 0 }}>
+              <VehicleSelector serviceData={serviceData} vehicle={vehicle} />
+            </View>
+            <View style={{ flexShrink: 0 }}>
+              <AddVehicleButton />
+            </View>
           </View>
           <VehicleInformation vehicleId={vehicleId} vehicle={vehicle} />
           <AddItemButton vehicleId={vehicleId} />

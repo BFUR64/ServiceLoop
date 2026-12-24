@@ -1,5 +1,6 @@
 import ViewNoteDialog from "@/components/modals/ViewNoteDialog";
 import type { ItemType } from "@/models/service-data";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { IconButton } from "react-native-paper";
@@ -23,6 +24,8 @@ export default function ActionCard({
   information,
   priority,
 }: ActionCardProp) {
+  const router = useRouter();
+
   const [commentVisible, setCommentVisible] = useState(false);
 
   const onDismiss = () => {
@@ -54,7 +57,16 @@ export default function ActionCard({
           icon={"bookmark-outline"}
           onPress={() => {}}
         />
-        <IconButton style={{ margin: 0 }} icon={"pencil"} onPress={() => {}} />
+        <IconButton
+          style={{ margin: 0 }}
+          icon={"pencil"}
+          onPress={() =>
+            router.navigate({
+              pathname: "/item-edit/[vehicleId]/[itemId]",
+              params: { vehicleId, itemId },
+            })
+          }
+        />
       </View>
       <ViewNoteDialog
         text={itemNote}

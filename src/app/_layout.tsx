@@ -1,7 +1,7 @@
 import ViewFsDialog from "@/components/modals/ViewFsDialog";
 import { WarningSnackProvider } from "@/components/snackbars/SnackContext";
 import { bootstrap } from "@/initialization/bootstrap";
-import { Stack, usePathname, useRouter } from "expo-router";
+import { Stack, usePathname, useRouter, useSegments } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Platform,
@@ -18,8 +18,10 @@ import {
 } from "react-native-paper";
 
 export default function RootLayout() {
+  const segments = useSegments();
   const pathname = usePathname();
-  const isDashboard = pathname === "/";
+
+  const isDashboard = segments[0] === "[vehicleId]" || pathname === "/";
 
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -92,18 +94,33 @@ export default function RootLayout() {
               <Stack.Screen name="index" options={{ title: "ServiceLoop" }} />
 
               <Stack.Screen
-                name="vehicle-editor/index"
-                options={{ title: "Vehicle Edit" }}
+                name="[vehicleId]"
+                options={{ title: "ServiceLoop" }}
               />
 
               <Stack.Screen
-                name="vehicle-editor/[id]"
+                name="vehicle-editor/index"
+                options={{ title: "Add Vehicle" }}
+              />
+
+              <Stack.Screen
+                name="vehicle-editor/[vehicleId]"
                 options={{ title: "Vehicle Edit" }}
               />
 
               <Stack.Screen
                 name="settings/index"
                 options={{ title: "Settings" }}
+              />
+
+              <Stack.Screen
+                name="item-edit/[vehicleId]/[itemId]"
+                options={{ title: "Item Edit" }}
+              />
+
+              <Stack.Screen
+                name="item-edit/[vehicleId]"
+                options={{ title: "Add Item" }}
               />
             </Stack>
           </Surface>

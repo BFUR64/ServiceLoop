@@ -4,7 +4,8 @@ import {
   removeVehicle,
   updateVehicle,
 } from "@/state/service-data-mutation";
-import { normalizeOdometer } from "@/utils/input-utils";
+import { normalizeInput, normalizeOdometer } from "@/utils/input-utils";
+import * as Crypto from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
@@ -35,7 +36,7 @@ interface VehicleEditorProp {
   vehicleId?: string;
 }
 
-export default function VehicleEditor({ vehicleId }: VehicleEditorProp) {
+export default function VehicleEditForm({ vehicleId }: VehicleEditorProp) {
   const router = useRouter();
 
   const serviceData = useServiceData();
@@ -73,11 +74,14 @@ export default function VehicleEditor({ vehicleId }: VehicleEditorProp) {
 
     if (vehicle != null) {
       updateVehicle(vehicle.id, draft);
-      router.dismissTo("/");
+      router.dismissTo({
+        pathname: "/[vehicleId]",
+        params: { vehicleId: vehicle.id },
+      });
       return;
     }
 
-    const newId = crypto.randomUUID();
+    const newId = Crypto.randomUUID();
     addVehicle({
       ...draft,
       id: newId,
@@ -85,7 +89,11 @@ export default function VehicleEditor({ vehicleId }: VehicleEditorProp) {
       maintenanceItems: [],
     });
 
-    router.dismissTo("/");
+    router.dismissAll();
+    router.replace({
+      pathname: "/[vehicleId]",
+      params: { vehicleId: newId },
+    });
   }
 
   function deleteVehicle() {
@@ -99,7 +107,9 @@ export default function VehicleEditor({ vehicleId }: VehicleEditorProp) {
 
     removeVehicle(vehicle.id);
     setDeleteDialogVisible(false);
-    router.dismissTo("/");
+
+    router.dismissAll();
+    router.replace("/");
   }
 
   const theme = useTheme();
@@ -130,7 +140,7 @@ export default function VehicleEditor({ vehicleId }: VehicleEditorProp) {
                   value={draft.nickname}
                   error={draft.nickname === ""}
                   onChangeText={(text) => {
-                    updateDraft("nickname", text.trim());
+                    updateDraft("nickname", normalizeInput(text));
                   }}
                 />
                 <HelperText type="error" visible={draft.nickname === ""}>
@@ -199,7 +209,9 @@ export default function VehicleEditor({ vehicleId }: VehicleEditorProp) {
                 keyboardType="numeric"
               />
             </View>
-            <View style={{ gap: 12 }}>
+            <View
+              style={{ flexDirection: "row", alignSelf: "center", gap: 12 }}
+            >
               <Button mode="contained" onPress={saveVehicle}>
                 {vehicle != null ? "Save Changes" : "Save Vehicle"}
               </Button>

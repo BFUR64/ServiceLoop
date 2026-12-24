@@ -1,18 +1,19 @@
 import type { ServiceData, VehicleData } from "@/models/service-data";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, Menu, useTheme } from "react-native-paper";
 
 interface VehcileSelectorProp {
   serviceData: ServiceData;
   vehicle: VehicleData | undefined;
-  setVehicleId: React.Dispatch<React.SetStateAction<string | undefined>>;
 }
 
 export default function VehicleSelector({
   serviceData,
   vehicle,
-  setVehicleId,
 }: VehcileSelectorProp) {
+  const router = useRouter();
+
   const theme = useTheme();
 
   const [visible, setVisible] = useState(false);
@@ -28,9 +29,11 @@ export default function VehicleSelector({
           mode="outlined"
           disabled={!hasVehicles}
           onPress={() => setVisible(true)}
-          labelStyle={{ color: theme.colors.onSurface }}
+          labelStyle={{ color: theme.colors.onSurface, flexShrink: 1 }}
           style={{
             backgroundColor: theme.colors.background,
+            alignSelf: "flex-start",
+            maxWidth: "100%",
           }}
         >
           {vehicle != null
@@ -46,7 +49,9 @@ export default function VehicleSelector({
           key={vehicle.id}
           title={vehicle.nickname}
           onPress={() => {
-            setVehicleId(vehicle.id);
+            router.setParams({
+              vehicleId: vehicle.id,
+            });
             setVisible(false);
           }}
         />

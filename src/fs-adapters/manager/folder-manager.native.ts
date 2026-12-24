@@ -14,7 +14,7 @@ export class FolderManager implements IFolderManager {
     },
 
     async folderAvailable() {
-      return ok(false);
+      return ok(true);
     },
   };
 
@@ -38,7 +38,7 @@ export class FolderManager implements IFolderManager {
     },
 
     async hasPermission() {
-      return false;
+      return true;
     },
   };
 }
