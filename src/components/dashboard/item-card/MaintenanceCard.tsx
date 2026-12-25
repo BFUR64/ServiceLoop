@@ -65,7 +65,7 @@ export default function MaintenanceCard({
         currentOdometer={currentOdometer}
         itemId={itemId}
         itemNote={itemNote}
-        itemType={"task"}
+        itemType={"maintenance"}
         priority={priority}
         information={
           <View>

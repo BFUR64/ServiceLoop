@@ -81,17 +81,17 @@ export default function MaintenanceEditForm({
 
   const theme = useTheme();
 
-  const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
+  const [confirmDialogVisible, setConfirmDialogVisible] = useState(false);
 
-  const onSave = () => {
+  async function onSave() {
     if (draft.name === "") return;
 
     if (item != null) {
-      updateMaintenanceItem(vehicleId, item.id, draft);
+      await updateMaintenanceItem(vehicleId, item.id, draft);
     } else {
       const newId = Crypto.randomUUID();
 
-      addMaintenanceItem(vehicleId, {
+      await addMaintenanceItem(vehicleId, {
         id: newId,
         priority: false,
         ...draft,
@@ -102,7 +102,7 @@ export default function MaintenanceEditForm({
       pathname: "/[vehicleId]",
       params: { vehicleId },
     });
-  };
+  }
 
   return (
     <>
@@ -239,7 +239,7 @@ export default function MaintenanceEditForm({
             onPress={() => {
               if (item == null) return;
 
-              setDeleteDialogVisible(true);
+              setConfirmDialogVisible(true);
             }}
           >
             Delete Item
@@ -250,18 +250,19 @@ export default function MaintenanceEditForm({
       <ConfirmationDialog
         title="Delete Item"
         message={`Are you sure you want to delete "${item?.name}"? This cannot be undone.`}
-        visible={deleteDialogVisible}
-        onConfirm={() => {
+        visible={confirmDialogVisible}
+        onConfirm={async () => {
           if (item == null) return;
 
-          removeMaintenanceItem(vehicleId, item.id);
+          await removeMaintenanceItem(vehicleId, item.id);
 
           router.dismissTo({
             pathname: "/[vehicleId]",
             params: { vehicleId },
           });
         }}
-        onDismiss={() => setDeleteDialogVisible(false)}
+        onDismiss={() => setConfirmDialogVisible(false)}
+        destructive={true}
       />
     </>
   );

@@ -57,7 +57,7 @@ export default function VehicleEditForm({ vehicleId }: VehicleEditorProp) {
     currentOdometer: vehicle?.currentOdometer ?? 0,
   }));
 
-  const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
+  const [confirmDialogVisible, setConfirmDialogVisible] = useState(false);
 
   function updateDraft<K extends keyof VehicleDraft>(
     key: K,
@@ -69,11 +69,11 @@ export default function VehicleEditForm({ vehicleId }: VehicleEditorProp) {
     }));
   }
 
-  function saveVehicle() {
+  async function saveVehicle() {
     if (draft.nickname === "") return;
 
     if (vehicle != null) {
-      updateVehicle(vehicle.id, draft);
+      await updateVehicle(vehicle.id, draft);
       router.dismissTo({
         pathname: "/[vehicleId]",
         params: { vehicleId: vehicle.id },
@@ -82,7 +82,7 @@ export default function VehicleEditForm({ vehicleId }: VehicleEditorProp) {
     }
 
     const newId = Crypto.randomUUID();
-    addVehicle({
+    await addVehicle({
       ...draft,
       id: newId,
       taskItems: [],
@@ -99,14 +99,14 @@ export default function VehicleEditForm({ vehicleId }: VehicleEditorProp) {
   function deleteVehicle() {
     if (vehicle == null) return;
 
-    setDeleteDialogVisible(true);
+    setConfirmDialogVisible(true);
   }
 
-  function confirmDeleteVehicle() {
+  async function confirmDeleteVehicle() {
     if (vehicle == null) return;
 
-    removeVehicle(vehicle.id);
-    setDeleteDialogVisible(false);
+    await removeVehicle(vehicle.id);
+    setConfirmDialogVisible(false);
 
     router.dismissAll();
     router.replace("/");
@@ -231,10 +231,10 @@ export default function VehicleEditForm({ vehicleId }: VehicleEditorProp) {
         <ConfirmationDialog
           title="Delete Vehicle"
           message={`Are you sure you want to delete "${vehicle?.nickname}"? This cannot be undone.`}
-          visible={deleteDialogVisible}
+          visible={confirmDialogVisible}
           onConfirm={confirmDeleteVehicle}
-          onDismiss={() => setDeleteDialogVisible(false)}
-          confirmLabel="Delete"
+          onDismiss={() => setConfirmDialogVisible(false)}
+          destructive={true}
         />
       </Surface>
     </SafeAreaView>

@@ -1,5 +1,11 @@
+import ConfirmationDialog from "@/components/modals/ConfirmationDialog";
 import ViewNoteDialog from "@/components/modals/ViewNoteDialog";
 import type { ItemType } from "@/models/service-data";
+import {
+  removeTaskItem,
+  updateMaintenanceItem,
+  updateTaskItem,
+} from "@/state/service-data-mutation";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -28,9 +34,19 @@ export default function ActionCard({
 
   const [commentVisible, setCommentVisible] = useState(false);
 
-  const onDismiss = () => {
-    setCommentVisible(false);
-  };
+  const [confirmDialogVisible, setConfirmDialogVisible] = useState(false);
+
+  async function updateBookmark() {
+    if (itemType === "task") {
+      await updateTaskItem(vehicleId, itemId, {
+        priority: !priority,
+      });
+    } else {
+      await updateMaintenanceItem(vehicleId, itemId, {
+        priority: !priority,
+      });
+    }
+  }
 
   return (
     <View
@@ -41,7 +57,11 @@ export default function ActionCard({
       }}
     >
       <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
-        <IconButton style={{ margin: 0 }} icon={"check"} onPress={() => {}} />
+        <IconButton
+          style={{ margin: 0 }}
+          icon={"check"}
+          onPress={() => setConfirmDialogVisible(true)}
+        />
         <ScrollView horizontal style={{ flex: 1 }}>
           {information}
         </ScrollView>
@@ -54,8 +74,8 @@ export default function ActionCard({
         />
         <IconButton
           style={{ margin: 0 }}
-          icon={"bookmark-outline"}
-          onPress={() => {}}
+          icon={priority ? "bookmark" : "bookmark-outline"}
+          onPress={() => void updateBookmark()}
         />
         <IconButton
           style={{ margin: 0 }}
@@ -68,11 +88,42 @@ export default function ActionCard({
           }
         />
       </View>
+
       <ViewNoteDialog
         text={itemNote}
         visible={commentVisible}
-        onDismiss={onDismiss}
+        onDismiss={() => setCommentVisible(false)}
       />
+
+      {itemType === "task" ? (
+        <ConfirmationDialog
+          title={"Delete Task"}
+          message={"Delete this task? This cannot be undone."}
+          visible={confirmDialogVisible}
+          onConfirm={async () => {
+            await removeTaskItem(vehicleId, itemId);
+            setConfirmDialogVisible(false);
+          }}
+          onDismiss={() => setConfirmDialogVisible(false)}
+          destructive={true}
+        />
+      ) : (
+        <ConfirmationDialog
+          title={"Mark as Complete"}
+          message={
+            "Mark this maintenance item as serviced? This will record the current date and odometer reading."
+          }
+          visible={confirmDialogVisible}
+          onConfirm={async () => {
+            await updateMaintenanceItem(vehicleId, itemId, {
+              dateServiced: new Date().toISOString(),
+              mileageServiced: currentOdometer,
+            });
+            setConfirmDialogVisible(false);
+          }}
+          onDismiss={() => setConfirmDialogVisible(false)}
+        />
+      )}
     </View>
   );
 }

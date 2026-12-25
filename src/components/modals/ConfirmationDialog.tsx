@@ -7,7 +7,6 @@ interface ConfirmationDialogProps {
   visible: boolean;
   onConfirm: () => void;
   onDismiss: () => void;
-  confirmLabel?: string;
   destructive?: boolean;
 }
 
@@ -17,7 +16,7 @@ export default function ConfirmationDialog({
   visible,
   onConfirm,
   onDismiss,
-  confirmLabel = "Confirm",
+  destructive,
 }: ConfirmationDialogProps) {
   const isWeb = Platform.OS === "web";
 
@@ -44,8 +43,11 @@ export default function ConfirmationDialog({
 
         <Dialog.Actions>
           <Button onPress={onDismiss}>Cancel</Button>
-          <Button textColor={theme.colors.error} onPress={onConfirm}>
-            {confirmLabel}
+          <Button
+            textColor={destructive ? theme.colors.error : ""}
+            onPress={onConfirm}
+          >
+            {destructive ? "Delete" : "Confirm"}
           </Button>
         </Dialog.Actions>
       </Dialog>
