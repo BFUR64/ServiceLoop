@@ -20,10 +20,9 @@ export async function handleLoadFileError(
 ) {
   switch (loadFileError.type) {
     case "INVALID_STATE_ERROR":
-      console.error(
-        "Unexpected load file error: " + LoadFileErrorCode.INVALID_STATE_ERROR,
+      throw new Error(
+        `Unexpected load file error: ${LoadFileErrorCode.INVALID_STATE_ERROR}`,
       );
-      return;
 
     case "NOT_FOUND_ERROR":
       saveFile(folderManager, reconcileDialogState, showWarningSnack);

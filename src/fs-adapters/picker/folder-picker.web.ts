@@ -4,11 +4,11 @@ import {
   type WebFolderPersistence,
 } from "../persistence/folder-persistence.web";
 import {
-  FolderAvailableErrorCode,
-  FolderRequestErrorCode,
-  type FolderAvailableError,
+  FolderAvailabilityErrorCode,
+  SelectFolderErrorCode,
+  type FolderAvailabilityError,
   type FolderPicker,
-  type FolderRequestError,
+  type SelectFolderError,
 } from "./folder-picker.interface";
 
 export class WebFolderPicker implements FolderPicker {
@@ -18,9 +18,9 @@ export class WebFolderPicker implements FolderPicker {
     this.persistence = persistence;
   }
 
-  async requestFolder(): Promise<Result<boolean, FolderRequestError>> {
+  async selectFolder(): Promise<Result<boolean, SelectFolderError>> {
     if (!SUPPORTS_FSA) {
-      return ok(false);
+      return err({ type: SelectFolderErrorCode.WEB_FSA_ERROR });
     }
 
     try {
@@ -36,7 +36,7 @@ export class WebFolderPicker implements FolderPicker {
         }
 
         if (error.name === "SecurityError") {
-          return err({ type: FolderRequestErrorCode.SECURITY_ERROR });
+          return err({ type: SelectFolderErrorCode.SECURITY_ERROR });
         }
       }
 
@@ -47,7 +47,9 @@ export class WebFolderPicker implements FolderPicker {
     }
   }
 
-  async folderAvailable(): Promise<Result<boolean, FolderAvailableError>> {
+  async checkFolderAvailability(): Promise<
+    Result<boolean, FolderAvailabilityError>
+  > {
     const handle = this.persistence.getHandle();
 
     if (handle.isErr()) {
@@ -64,7 +66,7 @@ export class WebFolderPicker implements FolderPicker {
       if (error instanceof DOMException) {
         switch (error.name) {
           case "NotAllowedError":
-            return err({ type: FolderAvailableErrorCode.NOT_ALLOWED_ERROR });
+            return err({ type: FolderAvailabilityErrorCode.NOT_ALLOWED_ERROR });
 
           case "NotFoundError":
             return ok(false);

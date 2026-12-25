@@ -20,10 +20,9 @@ export async function handleSaveFileError(
 ) {
   switch (saveFileError.type) {
     case "INVALID_STATE_ERROR":
-      console.error(
-        "Unexpected save file error: " + SaveFileErrorCode.INVALID_STATE_ERROR,
+      throw new Error(
+        `Unexpected save file error: ${SaveFileErrorCode.INVALID_STATE_ERROR}`,
       );
-      return;
 
     case "TYPE_MISMATCH_ERROR":
       await reconcileDialogState("FILE_TYPE_MISMATCH");

@@ -11,15 +11,23 @@ export class FolderManager implements IFolderManager {
   picker: FolderPicker;
   provider: FolderProvider;
 
-  constructor() {
-    const localPersistence = new WebFolderPersistence();
-    const localPicker = new WebFolderPicker(localPersistence);
-    const localProvider = new WebFolderProvider(localPersistence, localPicker);
+  private constructor(
+    persistence: FolderPersistence,
+    picker: FolderPicker,
+    provider: FolderProvider,
+  ) {
+    this.persistence = persistence;
+    this.picker = picker;
+    this.provider = provider;
+  }
 
-    this.persistence = localPersistence;
-    this.picker = localPicker;
-    this.provider = localProvider;
+  static async create(): Promise<FolderManager> {
+    const persistence = new WebFolderPersistence();
+    const picker = new WebFolderPicker(persistence);
+    const provider = new WebFolderProvider(persistence, picker);
 
-    localPersistence.initHandle();
+    await persistence.initHandle();
+
+    return new FolderManager(persistence, picker, provider);
   }
 }

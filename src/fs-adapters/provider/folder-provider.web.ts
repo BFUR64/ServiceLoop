@@ -3,10 +3,8 @@ import { err, ok, type Result } from "neverthrow";
 import { type WebFolderPersistence } from "../persistence/folder-persistence.web";
 import type { WebFolderPicker } from "../picker/folder-picker.web";
 import {
-  FileExistsErrorCode,
   LoadFileErrorCode,
   SaveFileErrorCode,
-  type FileExistsError,
   type FolderProvider,
   type LoadFileError,
   type SaveFileError,
@@ -25,12 +23,13 @@ export class WebFolderProvider implements FolderProvider {
 
   async loadFile(): Promise<Result<ServiceData, LoadFileError>> {
     const handleResult = this.persistence.getHandle();
-    const permissionResult = await this.persistence.hasPermission();
-    const folderAvailable = await this.picker.folderAvailable();
+    const permissionResult = await this.persistence.hasFolderAccess();
+    const folderAvailable = await this.picker.checkFolderAvailability();
 
     if (
       handleResult.isErr() ||
-      !permissionResult ||
+      permissionResult.isErr() ||
+      !permissionResult.value ||
       folderAvailable.isErr() ||
       !folderAvailable.value
     ) {
@@ -76,12 +75,13 @@ export class WebFolderProvider implements FolderProvider {
     const json = JSON.stringify(data, null, 2); // throws on circular refs / BigInt
 
     const handleResult = this.persistence.getHandle();
-    const permitted = await this.persistence.hasPermission();
-    const folderAvailable = await this.picker.folderAvailable();
+    const permissionResult = await this.persistence.hasFolderAccess();
+    const folderAvailable = await this.picker.checkFolderAvailability();
 
     if (
       handleResult.isErr() ||
-      !permitted ||
+      permissionResult.isErr() ||
+      !permissionResult.value ||
       folderAvailable.isErr() ||
       !folderAvailable.value
     ) {
@@ -134,42 +134,5 @@ export class WebFolderProvider implements FolderProvider {
         },
       );
     }
-  }
-
-  async fileExists(): Promise<Result<boolean, FileExistsError>> {
-    const handleResult = this.persistence.getHandle();
-    const permissionResult = await this.persistence.hasPermission();
-    const folderAvailable = await this.picker.folderAvailable();
-
-    if (
-      handleResult.isErr() ||
-      !permissionResult ||
-      folderAvailable.isErr() ||
-      !folderAvailable.value
-    ) {
-      return err({ type: FileExistsErrorCode.INVALID_STATE_ERROR });
-    }
-
-    try {
-      await handleResult.value.getFileHandle(FILE_NAME);
-    } catch (error) {
-      if (error instanceof DOMException) {
-        switch (error.name) {
-          case "TypeMismatchError":
-          case "NotFoundError":
-            return ok(false);
-
-          case "NotAllowedError": // TOCTOU: permission revoked after the check
-            return err({ type: FileExistsErrorCode.INVALID_STATE_ERROR });
-        }
-
-        throw new Error(
-          `folder-provider.web: unexpected failure in fileExists (${FILE_NAME})`,
-          { cause: error },
-        );
-      }
-    }
-
-    return ok(true);
   }
 }

@@ -1,14 +1,27 @@
 import type { Result } from "neverthrow";
 
-export const FolderRequestErrorCode = {
+export const RequestFolderAccessErrorCode = {
+  INVALID_STATE_ERROR: "INVALID_STATE_ERROR",
   SECURITY_ERROR: "SECURITY_ERROR",
+  WEB_FSA_ERROR: "WEB_FSA_ERROR",
 } as const;
 
-export type FolderRequestError = {
-  type: typeof FolderRequestErrorCode.SECURITY_ERROR;
+export type RequestFolderAccessError =
+  | { type: typeof RequestFolderAccessErrorCode.INVALID_STATE_ERROR }
+  | {
+      type: typeof RequestFolderAccessErrorCode.SECURITY_ERROR;
+    }
+  | { type: typeof RequestFolderAccessErrorCode.WEB_FSA_ERROR };
+
+export const HasFolderAccessErrorCode = {
+  WEB_FSA_ERROR: "WEB_FSA_ERROR",
+} as const;
+
+export type HasFolderAccessError = {
+  type: typeof HasFolderAccessErrorCode.WEB_FSA_ERROR;
 };
 
 export interface FolderPersistence {
-  requestPermission(): Promise<Result<boolean, FolderRequestError>>;
-  hasPermission(): Promise<boolean>;
+  requestFolderAccess(): Promise<Result<boolean, RequestFolderAccessError>>;
+  hasFolderAccess(): Promise<Result<boolean, HasFolderAccessError>>;
 }

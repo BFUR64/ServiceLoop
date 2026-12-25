@@ -9,11 +9,11 @@ import type { IFolderManager } from "./folder-manager.interface";
 
 export class FolderManager implements IFolderManager {
   picker: FolderPicker = {
-    async requestFolder() {
+    async selectFolder() {
       return ok(true);
     },
 
-    async folderAvailable() {
+    async checkFolderAvailability() {
       return ok(true);
     },
   };
@@ -26,19 +26,15 @@ export class FolderManager implements IFolderManager {
     async saveFile() {
       return ok(undefined);
     },
-
-    async fileExists() {
-      return ok(false);
-    },
   };
 
   persistence: FolderPersistence = {
-    async requestPermission() {
+    async requestFolderAccess() {
       return ok(true);
     },
 
-    async hasPermission() {
-      return true;
+    async hasFolderAccess() {
+      return ok(true);
     },
   };
 }
