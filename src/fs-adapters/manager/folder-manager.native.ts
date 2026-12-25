@@ -8,6 +8,9 @@ import {
 import type { IFolderManager } from "./folder-manager.interface";
 
 export class FolderManager implements IFolderManager {
+  create(): Promise<IFolderManager> {
+    throw new Error("Method not implemented.");
+  }
   picker: FolderPicker = {
     async selectFolder() {
       return ok(true);
@@ -37,4 +40,8 @@ export class FolderManager implements IFolderManager {
       return ok(true);
     },
   };
+
+  static async create(): Promise<IFolderManager> {
+    return new FolderManager();
+  }
 }

@@ -6,4 +6,6 @@ export interface IFolderManager {
   readonly picker: FolderPicker;
   readonly provider: FolderProvider;
   readonly persistence: FolderPersistence;
+
+  create(): Promise<IFolderManager>;
 }

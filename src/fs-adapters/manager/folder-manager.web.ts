@@ -20,8 +20,11 @@ export class FolderManager implements IFolderManager {
     this.picker = picker;
     this.provider = provider;
   }
+  create(): Promise<IFolderManager> {
+    throw new Error("Method not implemented.");
+  }
 
-  static async create(): Promise<FolderManager> {
+  static async create(): Promise<IFolderManager> {
     const persistence = new WebFolderPersistence();
     const picker = new WebFolderPicker(persistence);
     const provider = new WebFolderProvider(persistence, picker);
