@@ -1,6 +1,8 @@
 import type { VehicleData } from "@/models/service-data";
+import { updateVehicle } from "@/state/service-data-mutation";
+import { normalizeOdometer } from "@/utils/input-utils";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { View } from "react-native";
 import { Card, IconButton, Text, TextInput } from "react-native-paper";
 import ViewNoteDialog from "../modals/ViewNoteDialog";
@@ -21,6 +23,26 @@ export default function VehicleInformation({
   const onDismiss = () => {
     setCommentVisible(false);
   };
+
+  const timer = useRef<number | undefined>(undefined);
+
+  function saveDebouncedOdometer(vId: string, odometer: number) {
+    if (timer.current != null) {
+      clearTimeout(timer.current);
+    }
+
+    timer.current = setTimeout(async () => {
+      await updateVehicle(vId, {
+        currentOdometer: odometer,
+      });
+
+      timer.current = undefined;
+    }, 500);
+  }
+
+  const [currentOdometer, setCurrentOdometer] = useState(
+    String(vehicle?.currentOdometer ?? 0),
+  );
 
   const noVehicle =
     vehicleId == null || vehicleId === "undefined" || vehicle == null;
@@ -51,7 +73,13 @@ export default function VehicleInformation({
                   <TextInput
                     mode="outlined"
                     label="Odometer (km)"
-                    value={String(vehicle.currentOdometer)}
+                    value={currentOdometer}
+                    onChangeText={(text) => {
+                      const value = normalizeOdometer(text);
+                      setCurrentOdometer(String(value));
+                      saveDebouncedOdometer(vehicleId, value);
+                    }}
+                    keyboardType="numeric"
                   />
                 </View>
               </View>
