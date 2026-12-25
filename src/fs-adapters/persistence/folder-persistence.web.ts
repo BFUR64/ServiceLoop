@@ -2,9 +2,10 @@ import { get, set } from "idb-keyval";
 
 import { err, ok, Result } from "neverthrow";
 import {
-  FolderRequestErrorCode,
+  RequestFolderAccessErrorCode,
   type FolderPersistence,
-  type FolderRequestError,
+  type HasFolderAccessError,
+  type RequestFolderAccessError,
 } from "./folder-persistence.interface";
 
 export const HandleErrorCode = {
@@ -41,11 +42,17 @@ export class WebFolderPersistence implements FolderPersistence {
     handle = newHandle;
   }
 
-  async requestPermission(): Promise<Result<boolean, FolderRequestError>> {
+  async requestFolderAccess(): Promise<
+    Result<boolean, RequestFolderAccessError>
+  > {
     const handle = this.getHandle();
 
-    if (handle.isErr() || !SUPPORTS_FSA) {
-      return ok(false);
+    if (handle.isErr()) {
+      return err({ type: RequestFolderAccessErrorCode.INVALID_STATE_ERROR });
+    }
+
+    if (!SUPPORTS_FSA) {
+      return err({ type: RequestFolderAccessErrorCode.WEB_FSA_ERROR });
     }
 
     try {
@@ -54,21 +61,25 @@ export class WebFolderPersistence implements FolderPersistence {
       });
       return ok(result === "granted");
     } catch {
-      return err({ type: FolderRequestErrorCode.SECURITY_ERROR });
+      return err({ type: RequestFolderAccessErrorCode.SECURITY_ERROR });
     }
   }
 
-  async hasPermission(): Promise<boolean> {
-    const result = this.getHandle();
+  async hasFolderAccess(): Promise<Result<boolean, HasFolderAccessError>> {
+    const handle = this.getHandle();
 
-    if (result.isErr() || !SUPPORTS_FSA) {
-      return false;
+    if (handle.isErr()) {
+      return ok(false);
     }
 
-    const permission = await result.value.queryPermission({
+    if (!SUPPORTS_FSA) {
+      return err({ type: RequestFolderAccessErrorCode.WEB_FSA_ERROR });
+    }
+
+    const permission = await handle.value.queryPermission({
       mode: "readwrite",
     });
 
-    return permission === "granted";
+    return ok(permission === "granted");
   }
 }

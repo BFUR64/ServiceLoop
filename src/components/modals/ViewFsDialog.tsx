@@ -44,8 +44,8 @@ export default function ViewFsDialog({ bootstrapped }: ViewFSDialogProp) {
       >
         <ReturnDialog
           dialogState={fs.dialogState}
-          requestFolder={fs.requestFolder}
-          requestPermission={fs.requestPermission}
+          selectFolder={fs.selectFolder}
+          requestFolderAccess={fs.requestFolderAccess}
         />
       </Dialog>
     </Portal>
@@ -54,17 +54,17 @@ export default function ViewFsDialog({ bootstrapped }: ViewFSDialogProp) {
 
 interface returnDialogProp {
   dialogState: DialogState;
-  requestFolder: () => Promise<void>;
-  requestPermission: () => Promise<void>;
+  selectFolder: () => Promise<void>;
+  requestFolderAccess: () => Promise<void>;
 }
 
 function ReturnDialog({
   dialogState,
-  requestFolder,
-  requestPermission,
+  selectFolder,
+  requestFolderAccess,
 }: returnDialogProp) {
   switch (dialogState) {
-    case "REQUEST_FOLDER":
+    case "SELECT_FOLDER":
       return (
         <>
           <Dialog.Title>Choose a folder</Dialog.Title>
@@ -77,25 +77,25 @@ function ReturnDialog({
           </Dialog.Content>
 
           <Dialog.Actions>
-            <Button onPress={requestFolder}>Request folder</Button>
+            <Button onPress={selectFolder}>Select folder</Button>
           </Dialog.Actions>
         </>
       );
 
-    case "REQUEST_PERMISSION":
+    case "REQUEST_FOLDER_ACCESS":
       return (
         <>
-          <Dialog.Title>Folder authorization required</Dialog.Title>
+          <Dialog.Title>Restore folder access</Dialog.Title>
 
           <Dialog.Content>
             <Text>
-              Your folder authorization has expired or been revoked. Please
-              reauthorize the folder to continue using the application.
+              Access to your previously selected folder is no longer available.
+              Please grant permission to continue using the application.
             </Text>
           </Dialog.Content>
 
           <Dialog.Actions>
-            <Button onPress={requestPermission}>Reauthorize folder</Button>
+            <Button onPress={requestFolderAccess}>Grant access</Button>
           </Dialog.Actions>
         </>
       );
@@ -116,7 +116,7 @@ function ReturnDialog({
           </Dialog.Content>
 
           <Dialog.Actions>
-            <Button onPress={requestFolder}>Choose Another Folder</Button>
+            <Button onPress={selectFolder}>Choose another folder</Button>
           </Dialog.Actions>
         </>
       );
@@ -134,7 +134,7 @@ function ReturnDialog({
           </Dialog.Content>
 
           <Dialog.Actions>
-            <Button onPress={requestFolder}>Choose Another Folder</Button>
+            <Button onPress={selectFolder}>Choose another Folder</Button>
           </Dialog.Actions>
         </>
       );

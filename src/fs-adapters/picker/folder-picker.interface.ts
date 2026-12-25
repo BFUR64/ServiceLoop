@@ -1,22 +1,23 @@
 import { Result } from "neverthrow";
 
-export const FolderRequestErrorCode = {
+export const SelectFolderErrorCode = {
   SECURITY_ERROR: "SECURITY_ERROR",
+  WEB_FSA_ERROR: "WEB_FSA_ERROR",
 } as const;
 
-export type FolderRequestError = {
-  type: typeof FolderRequestErrorCode.SECURITY_ERROR;
-};
+export type SelectFolderError =
+  | { type: typeof SelectFolderErrorCode.SECURITY_ERROR }
+  | { type: typeof SelectFolderErrorCode.WEB_FSA_ERROR };
 
-export const FolderAvailableErrorCode = {
+export const FolderAvailabilityErrorCode = {
   NOT_ALLOWED_ERROR: "NOT_ALLOWED_ERROR",
 } as const;
 
-export type FolderAvailableError = {
-  type: typeof FolderAvailableErrorCode.NOT_ALLOWED_ERROR;
+export type FolderAvailabilityError = {
+  type: typeof FolderAvailabilityErrorCode.NOT_ALLOWED_ERROR;
 };
 
 export interface FolderPicker {
-  requestFolder(): Promise<Result<boolean, FolderRequestError>>;
-  folderAvailable(): Promise<Result<boolean, FolderAvailableError>>;
+  selectFolder(): Promise<Result<boolean, SelectFolderError>>;
+  checkFolderAvailability(): Promise<Result<boolean, FolderAvailabilityError>>;
 }
