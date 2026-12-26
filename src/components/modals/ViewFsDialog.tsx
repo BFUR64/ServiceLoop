@@ -1,5 +1,5 @@
-import { useDialogState, type DialogState } from "@/hooks/use-dialog-state";
-import { useWarningSnack } from "@/hooks/use-warning-snack";
+import { useFolderController } from "@/hooks/use-folder-controller";
+import type { DialogState } from "@/models/states";
 import { assertNever } from "@/utils/assertion";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
@@ -12,13 +12,13 @@ interface ViewFSDialogProp {
 export default function ViewFsDialog({ bootstrapped }: ViewFSDialogProp) {
   const [firstStart, setFirstStart] = useState(true);
 
-  const { showWarningSnack } = useWarningSnack();
-
-  const fs = useDialogState(bootstrapped, showWarningSnack);
+  const { dialogState, folderController } = useFolderController();
 
   useEffect(() => {
     async function initialize() {
-      await fs.reconcileDialogState();
+      if (!bootstrapped) return;
+
+      await folderController.reconcileFolderState();
       setFirstStart(false);
     }
 
@@ -32,7 +32,7 @@ export default function ViewFsDialog({ bootstrapped }: ViewFSDialogProp) {
   return (
     <Portal>
       <Dialog
-        visible={fs.dialogState !== "NONE"}
+        visible={dialogState !== "NONE"}
         dismissable={false}
         style={[
           isWeb && {
@@ -43,9 +43,9 @@ export default function ViewFsDialog({ bootstrapped }: ViewFSDialogProp) {
         ]}
       >
         <ReturnDialog
-          dialogState={fs.dialogState}
-          selectFolder={fs.selectFolder}
-          requestFolderAccess={fs.requestFolderAccess}
+          dialogState={dialogState}
+          selectFolder={folderController.selectFolder}
+          requestFolderAccess={folderController.requestFolderAccess}
         />
       </Dialog>
     </Portal>

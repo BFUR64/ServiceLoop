@@ -1,4 +1,3 @@
-import type { WarningSnackAction } from "@/components/snackbars/SnackContext";
 import { handleLoadFileError } from "@/errors/handle-load-file-error";
 import { saveFile } from "@/errors/save-file";
 import { RequestFolderAccessErrorCode } from "@/fs-adapters/persistence/folder-persistence.interface";
@@ -8,16 +7,12 @@ import { saveToDb } from "@/state/service-data-database";
 import { loadData } from "@/state/service-data-mutation";
 import { assertNever } from "@/utils/assertion";
 import { useState } from "react";
+import { useWarningSnack } from "./use-warning-snack";
 
-export function useDialogState(
-  bootstrapped: boolean,
-  showWarningSnack: (
-    message: string,
-    duration?: number,
-    action?: WarningSnackAction,
-  ) => void,
-) {
+export function useDialogState(bootstrapped: boolean) {
   const [dialogState, setDialogState] = useState<DialogState>("NONE");
+
+  const { showWarningSnack } = useWarningSnack();
 
   async function reconcileFolderState(errorState: ErrorState = "NONE") {
     if (!bootstrapped || folderManager == null) return;
@@ -134,11 +129,9 @@ export function useDialogState(
     const selectFolderResult = await folderManager.picker.selectFolder();
 
     if (selectFolderResult.isErr()) {
-      console.error(
-        "Unexpected folder picker error:",
-        selectFolderResult.error,
+      throw new Error(
+        `Unexpected folder picker error: ${selectFolderResult.error}`,
       );
-      return;
     }
 
     if (!selectFolderResult.value) return;
@@ -180,7 +173,7 @@ export function useDialogState(
 
   return {
     dialogState,
-    reconcileDialogState: reconcileFolderState,
+    reconcileFolderState,
     selectFolder,
     requestFolderAccess,
   };

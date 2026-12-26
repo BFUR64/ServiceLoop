@@ -1,22 +1,79 @@
+import { useFolderController } from "@/hooks/use-folder-controller";
 import { folderManager } from "@/initialization/bootstrap";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Surface, TextInput } from "react-native-paper";
+import { Button, Surface, TextInput, useTheme } from "react-native-paper";
+import ConfirmationDialog from "./modals/ConfirmationDialog";
+
+interface DialogState {
+  title: string;
+  message: string;
+  confirmFunction: () => void;
+}
 
 export default function Settings() {
   const [fileName, setFileName] = useState<string | null>(
     folderManager?.provider.getFileName() ?? null,
   );
 
+  const [dialogState, setDialogState] = useState<DialogState>({
+    title: "",
+    message: "",
+    confirmFunction: () => {},
+  });
+
+  const [visible, setVisible] = useState(false);
+
+  const { folderController } = useFolderController();
+
+  async function changeFolder() {
+    setDialogState({
+      title: "Change Folder",
+      message:
+        "Are you sure you want to change directories? If the selected directory contains a service data file, its contents will replace the data in your current session.",
+      confirmFunction: async () => {
+        setVisible(false);
+        await folderController.selectFolder();
+      },
+    });
+
+    setVisible(true);
+  }
+
   useEffect(() => {
     setFileName(folderManager?.provider.getFileName() ?? null);
   }, []);
 
+  const theme = useTheme();
+
   return (
-    <Surface style={{ flex: 1, padding: 16 }}>
-      <View style={{ flexDirection: "row" }}>
-        <TextInput value={`📁 ${fileName ?? "No File Selected"}`} disabled />
+    <Surface style={{ flex: 1, gap: 16, padding: 16 }}>
+      <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
+        <TextInput
+          mode="outlined"
+          value={`📁 ${fileName ?? "No File Selected"}`}
+        />
+        <Button mode="contained" onPress={changeFolder}>
+          Change Folder
+        </Button>
       </View>
+
+      <View style={{ flexDirection: "row" }}>
+        <Button
+          mode="contained"
+          style={{ backgroundColor: `${theme.colors.error}` }}
+        >
+          Clear App Data
+        </Button>
+      </View>
+
+      <ConfirmationDialog
+        title={dialogState.title}
+        message={dialogState.message}
+        visible={visible}
+        onConfirm={dialogState.confirmFunction}
+        onDismiss={() => setVisible(false)}
+      />
     </Surface>
   );
 }
