@@ -8,6 +8,7 @@ import type {
 import { convertMsToDay, convertToDay } from "@/utils/time-calculator";
 import { ScrollView, View } from "react-native";
 import { Divider, Surface, Text } from "react-native-paper";
+import Animated, { LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddVehicleButton from "./AddVehicleButton";
 import ItemsRow from "./ItemsRow";
@@ -64,32 +65,42 @@ export default function Dashboard({ selectedVehicleId }: DashboardProp) {
             <View style={{ gap: 16 }}>
               <Text>Task</Text>
               {sortedTaskItems?.map((item) => (
-                <TaskCard
+                <Animated.View
                   key={item.id}
-                  vehicleId={vehicleId}
-                  currentOdometer={vehicle.currentOdometer}
-                  itemId={item.id}
-                  itemName={item.name}
-                  itemNote={item.note}
-                  priority={item.priority}
-                />
+                  layout={LinearTransition.duration(300)}
+                >
+                  <TaskCard
+                    key={item.id}
+                    vehicleId={vehicleId}
+                    currentOdometer={vehicle.currentOdometer}
+                    itemId={item.id}
+                    itemName={item.name}
+                    itemNote={item.note}
+                    priority={item.priority}
+                  />
+                </Animated.View>
               ))}
               <Text>Maintenance</Text>
               {sortedMaintenanceItems?.map(({ item, due }) => (
-                <MaintenanceCard
+                <Animated.View
                   key={item.id}
-                  vehicleId={vehicleId}
-                  itemId={item.id}
-                  name={item.name}
-                  itemNote={item.note}
-                  dateServiced={item.dateServiced}
-                  mileageServiced={item.mileageServiced}
-                  intervalKm={item.intervalKm}
-                  intervalTime={item.intervalTime}
-                  currentOdometer={vehicle.currentOdometer}
-                  priority={item.priority}
-                  progressBar={due}
-                />
+                  layout={LinearTransition.duration(300)}
+                >
+                  <MaintenanceCard
+                    key={item.id}
+                    vehicleId={vehicleId}
+                    itemId={item.id}
+                    name={item.name}
+                    itemNote={item.note}
+                    dateServiced={item.dateServiced}
+                    mileageServiced={item.mileageServiced}
+                    intervalKm={item.intervalKm}
+                    intervalTime={item.intervalTime}
+                    currentOdometer={vehicle.currentOdometer}
+                    priority={item.priority}
+                    progressBar={due}
+                  />
+                </Animated.View>
               ))}
             </View>
           </ScrollView>
