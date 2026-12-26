@@ -5,17 +5,15 @@ import {
   updateMaintenanceItem,
 } from "@/state/service-data-mutation";
 import {
-  normalizeInput,
   normalizeOdometer,
   normalizeOptionalNumber,
 } from "@/utils/input-utils";
 import * as Crypto from "expo-crypto";
 import { useRouter } from "expo-router";
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { View } from "react-native";
 import {
   Button,
-  HelperText,
   SegmentedButtons,
   Text,
   TextInput,
@@ -28,7 +26,6 @@ import {
 } from "react-native-paper-dates";
 import ConfirmationDialog from "../modals/ConfirmationDialog";
 import type { ItemDraft } from "./ItemEditForm";
-import TypeSwitcher, { type TypeSwitcherProp } from "./TypeSwitcher";
 
 registerTranslation("en", en);
 
@@ -42,43 +39,17 @@ const TIME_UNIT_BUTTONS: { value: TimeUnit; label: string }[] = [
 interface MaintenanceEditFormProp {
   vehicleId: string;
   item: MaintenanceItem | undefined;
-  typeSwitcherProp: TypeSwitcherProp;
   draft: ItemDraft;
   setDraft: Dispatch<SetStateAction<ItemDraft>>;
-  firstEdit: boolean;
-  setFirstEdit: Dispatch<SetStateAction<boolean>>;
 }
 
 export default function MaintenanceEditForm({
   vehicleId,
   item,
-  typeSwitcherProp,
   draft,
   setDraft,
-  firstEdit,
-  setFirstEdit,
 }: MaintenanceEditFormProp) {
   const router = useRouter();
-
-  useEffect(() => {
-    if (firstEdit) {
-      setDraft((previous) => ({
-        ...previous,
-        name: item?.name ?? "",
-        note: item?.note ?? null,
-        dateServiced: item?.dateServiced || new Date().toISOString(),
-        mileageServiced: item?.mileageServiced ?? previous.mileageServiced,
-        intervalKm: item?.intervalKm ?? null,
-        intervalTime: item?.intervalTime ?? {
-          value: null,
-          unit: "month",
-        },
-      }));
-
-      setFirstEdit(false);
-    }
-  }, []);
-
   const theme = useTheme();
 
   const [confirmDialogVisible, setConfirmDialogVisible] = useState(false);
@@ -89,10 +60,8 @@ export default function MaintenanceEditForm({
     if (item != null) {
       await updateMaintenanceItem(vehicleId, item.id, draft);
     } else {
-      const newId = Crypto.randomUUID();
-
       await addMaintenanceItem(vehicleId, {
-        id: newId,
+        id: Crypto.randomUUID(),
         priority: false,
         ...draft,
       });
@@ -106,35 +75,6 @@ export default function MaintenanceEditForm({
 
   return (
     <>
-      <TextInput
-        label="Name"
-        mode="outlined"
-        value={draft.name}
-        error={draft.name === ""}
-        onChangeText={(text) => {
-          setDraft((previous) => ({ ...previous, name: normalizeInput(text) }));
-        }}
-      />
-
-      <HelperText type="error" visible={draft.name === ""}>
-        Name cannot be empty
-      </HelperText>
-
-      <TextInput
-        label="Note"
-        mode="outlined"
-        multiline
-        value={draft.note ?? ""}
-        onChangeText={(text) =>
-          setDraft((previous) => ({
-            ...previous,
-            note: text || null,
-          }))
-        }
-      />
-
-      <TypeSwitcher {...typeSwitcherProp} />
-
       <View style={{ gap: 12 }}>
         <Text variant="titleLarge" style={{ fontSize: 20, fontWeight: "500" }}>
           Service Details
@@ -236,11 +176,7 @@ export default function MaintenanceEditForm({
           <Button
             mode="contained"
             buttonColor={theme.colors.error}
-            onPress={() => {
-              if (item == null) return;
-
-              setConfirmDialogVisible(true);
-            }}
+            onPress={() => setConfirmDialogVisible(true)}
           >
             Delete Item
           </Button>

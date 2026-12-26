@@ -17,7 +17,7 @@ import {
   TextInput,
   useTheme,
 } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ConfirmationDialog from "../modals/ConfirmationDialog";
 
 interface VehicleDraft {
@@ -114,129 +114,127 @@ export default function VehicleEditForm({ vehicleId }: VehicleEditorProp) {
 
   const theme = useTheme();
 
+  const insets = useSafeAreaInsets();
+
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
-      <Surface style={{ flex: 1 }}>
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+    <Surface style={{ flex: 1 }}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <ScrollView
+          contentContainerStyle={{
+            padding: 16,
+            paddingBottom: insets.bottom + 16,
+            gap: 24,
+          }}
         >
-          <ScrollView
-            contentContainerStyle={{
-              padding: 16,
-              gap: 24,
-            }}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View style={{ gap: 20 }}>
-              <Text variant="titleLarge">
-                {vehicle != null ? "Edit Vehicle" : "New Vehicle"}
-              </Text>
+          <View style={{ gap: 20 }}>
+            <Text variant="titleLarge">
+              {vehicle != null ? "Edit Vehicle" : "New Vehicle"}
+            </Text>
 
-              <View>
-                <TextInput
-                  mode="outlined"
-                  label="Name"
-                  value={draft.nickname}
-                  error={draft.nickname === ""}
-                  onChangeText={(text) => {
-                    updateDraft("nickname", normalizeInput(text));
-                  }}
-                />
-                <HelperText type="error" visible={draft.nickname === ""}>
-                  Name cannot be empty
-                </HelperText>
-              </View>
-
+            <View>
               <TextInput
                 mode="outlined"
-                label="Note"
-                value={draft.note ?? ""}
-                onChangeText={(text) => updateDraft("note", text || null)}
-                multiline
+                label="Name"
+                value={draft.nickname}
+                error={draft.nickname === ""}
+                onChangeText={(text) => {
+                  updateDraft("nickname", normalizeInput(text));
+                }}
               />
-
-              <TextInput
-                mode="outlined"
-                label="Make"
-                value={draft.make ?? ""}
-                onChangeText={(text) => updateDraft("make", text || null)}
-              />
-
-              <TextInput
-                mode="outlined"
-                label="Model"
-                value={draft.model ?? ""}
-                onChangeText={(text) => updateDraft("model", text || null)}
-              />
-
-              <TextInput
-                mode="outlined"
-                label="Trim"
-                value={draft.trim ?? ""}
-                onChangeText={(text) => updateDraft("trim", text || null)}
-              />
-
-              <TextInput
-                mode="outlined"
-                label="Year"
-                value={draft.year ?? ""}
-                onChangeText={(text) => updateDraft("year", text || null)}
-                keyboardType="numeric"
-              />
-
-              <TextInput
-                mode="outlined"
-                label="Engine"
-                value={draft.engine ?? ""}
-                onChangeText={(text) => updateDraft("engine", text || null)}
-              />
-
-              <TextInput
-                mode="outlined"
-                label="Fuel"
-                value={draft.fuel ?? ""}
-                onChangeText={(text) => updateDraft("fuel", text || null)}
-              />
-
-              <TextInput
-                mode="outlined"
-                label="Odometer (km)"
-                value={String(draft.currentOdometer)}
-                onChangeText={(text) =>
-                  updateDraft("currentOdometer", normalizeOdometer(text))
-                }
-                keyboardType="numeric"
-              />
+              <HelperText type="error" visible={draft.nickname === ""}>
+                Name cannot be empty
+              </HelperText>
             </View>
-            <View
-              style={{ flexDirection: "row", alignSelf: "center", gap: 12 }}
-            >
-              <Button mode="contained" onPress={saveVehicle}>
-                {vehicle != null ? "Save Changes" : "Save Vehicle"}
+
+            <TextInput
+              mode="outlined"
+              label="Note"
+              value={draft.note ?? ""}
+              onChangeText={(text) => updateDraft("note", text || null)}
+              multiline
+            />
+
+            <TextInput
+              mode="outlined"
+              label="Make"
+              value={draft.make ?? ""}
+              onChangeText={(text) => updateDraft("make", text || null)}
+            />
+
+            <TextInput
+              mode="outlined"
+              label="Model"
+              value={draft.model ?? ""}
+              onChangeText={(text) => updateDraft("model", text || null)}
+            />
+
+            <TextInput
+              mode="outlined"
+              label="Trim"
+              value={draft.trim ?? ""}
+              onChangeText={(text) => updateDraft("trim", text || null)}
+            />
+
+            <TextInput
+              mode="outlined"
+              label="Year"
+              value={draft.year ?? ""}
+              onChangeText={(text) => updateDraft("year", text || null)}
+              keyboardType="numeric"
+            />
+
+            <TextInput
+              mode="outlined"
+              label="Engine"
+              value={draft.engine ?? ""}
+              onChangeText={(text) => updateDraft("engine", text || null)}
+            />
+
+            <TextInput
+              mode="outlined"
+              label="Fuel"
+              value={draft.fuel ?? ""}
+              onChangeText={(text) => updateDraft("fuel", text || null)}
+            />
+
+            <TextInput
+              mode="outlined"
+              label="Odometer (km)"
+              value={String(draft.currentOdometer)}
+              onChangeText={(text) =>
+                updateDraft("currentOdometer", normalizeOdometer(text))
+              }
+              keyboardType="numeric"
+            />
+          </View>
+          <View style={{ flexDirection: "row", alignSelf: "center", gap: 12 }}>
+            <Button mode="contained" onPress={saveVehicle}>
+              {vehicle != null ? "Save Changes" : "Save Vehicle"}
+            </Button>
+            {vehicle != null && (
+              <Button
+                mode="contained"
+                buttonColor={theme.colors.error}
+                onPress={deleteVehicle}
+              >
+                Delete Vehicle
               </Button>
-              {vehicle != null && (
-                <Button
-                  mode="contained"
-                  buttonColor={theme.colors.error}
-                  onPress={deleteVehicle}
-                >
-                  Delete Vehicle
-                </Button>
-              )}
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+            )}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
-        <ConfirmationDialog
-          title="Delete Vehicle"
-          message={`Are you sure you want to delete "${vehicle?.nickname}"? This cannot be undone.`}
-          visible={confirmDialogVisible}
-          onConfirm={confirmDeleteVehicle}
-          onDismiss={() => setConfirmDialogVisible(false)}
-          destructive={true}
-        />
-      </Surface>
-    </SafeAreaView>
+      <ConfirmationDialog
+        title="Delete Vehicle"
+        message={`Are you sure you want to delete "${vehicle?.nickname}"? This cannot be undone.`}
+        visible={confirmDialogVisible}
+        onConfirm={confirmDeleteVehicle}
+        onDismiss={() => setConfirmDialogVisible(false)}
+        destructive={true}
+      />
+    </Surface>
   );
 }

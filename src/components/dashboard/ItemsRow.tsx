@@ -6,7 +6,7 @@ interface AddItemButtonProp {
   vehicleId: string | undefined;
 }
 
-export default function AddItemButton({ vehicleId }: AddItemButtonProp) {
+export default function ItemsRow({ vehicleId }: AddItemButtonProp) {
   const router = useRouter();
 
   return (
@@ -23,7 +23,6 @@ export default function AddItemButton({ vehicleId }: AddItemButtonProp) {
         </Text>
         <Button
           mode="contained"
-          disabled={vehicleId == undefined || vehicleId === "undefined"}
           onPress={() =>
             router.navigate({
               pathname: "/item-edit/[vehicleId]",

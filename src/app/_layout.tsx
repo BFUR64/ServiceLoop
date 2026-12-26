@@ -3,12 +3,7 @@ import { WarningSnackProvider } from "@/components/snackbars/SnackContext";
 import { bootstrap } from "@/initialization/bootstrap";
 import { Stack, usePathname, useRouter, useSegments } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  Platform,
-  useColorScheme,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Platform, useColorScheme, View } from "react-native";
 import {
   IconButton,
   MD3DarkTheme,
@@ -27,8 +22,6 @@ export default function RootLayout() {
   const isDark = colorScheme === "dark";
 
   const isWeb = Platform.OS === "web";
-  const { width } = useWindowDimensions();
-  const isLargeScreen = width >= 768;
 
   const router = useRouter();
 
@@ -55,32 +48,21 @@ export default function RootLayout() {
 
         <View
           style={[
-            {
-              flex: 1,
-            },
-            isWeb && {
-              width: "100%",
-              backgroundColor: theme.colors.background,
-            },
+            { flex: 1 },
+            isWeb && { backgroundColor: theme.colors.background },
           ]}
         >
           <Surface
             style={[
-              {
-                flex: 1,
-              },
-              isWeb && {
-                width: "100%",
-                maxWidth: mounted && isLargeScreen ? 768 : undefined,
-                alignSelf: "center",
-              },
+              { flex: 1 },
+              isWeb && { width: "100%", maxWidth: 768, alignSelf: "center" },
             ]}
           >
             <Stack
               screenOptions={{
                 headerTintColor: theme.colors.onSurface,
                 headerStyle: { backgroundColor: theme.colors.background },
-                headerShadowVisible: false,
+                headerShadowVisible: !isWeb,
                 headerRight: () =>
                   isDashboard &&
                   mounted && (

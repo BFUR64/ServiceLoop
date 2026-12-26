@@ -8,9 +8,9 @@ import type {
 import { convertMsToDay, convertToDay } from "@/utils/time-calculator";
 import { ScrollView, View } from "react-native";
 import { Divider, Surface, Text } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
-import AddItemButton from "./AddItemButton";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AddVehicleButton from "./AddVehicleButton";
+import ItemsRow from "./ItemsRow";
 import VehicleInformation from "./VehicleInformation";
 import VehicleSelector from "./VehicleSelector";
 import MaintenanceCard from "./item-card/MaintenanceCard";
@@ -32,61 +32,70 @@ export default function Dashboard({ selectedVehicleId }: DashboardProp) {
   const sortedTaskItems = sortTaskItems(vehicle);
   const sortedMaintenanceItems = sortMaintenanceItems(vehicle);
 
+  const insets = useSafeAreaInsets();
+
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
-      <Surface style={{ flex: 1, padding: 16, gap: 8 }}>
-        <View style={{ gap: 8 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <View style={{ flexShrink: 1, minWidth: 0 }}>
-              <VehicleSelector serviceData={serviceData} vehicle={vehicle} />
-            </View>
-            <View style={{ flexShrink: 0 }}>
-              <AddVehicleButton />
-            </View>
+    <Surface
+      style={{
+        flex: 1,
+        gap: 8,
+        padding: 16,
+        paddingTop: 8,
+        paddingBottom: insets.bottom + 16,
+      }}
+    >
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <View style={{ flexShrink: 1, minWidth: 0 }}>
+            <VehicleSelector serviceData={serviceData} vehicle={vehicle} />
           </View>
-          <VehicleInformation vehicleId={vehicleId} vehicle={vehicle} />
-          <AddItemButton vehicleId={vehicleId} />
+          <View style={{ flexShrink: 0 }}>
+            <AddVehicleButton />
+          </View>
         </View>
-        {vehicleId != null && vehicle != null && (
-          <>
-            <Divider />
-            <ScrollView>
-              <View style={{ gap: 16 }}>
-                <Text>Task</Text>
-                {sortedTaskItems?.map((item) => (
-                  <TaskCard
-                    key={item.id}
-                    vehicleId={vehicleId}
-                    currentOdometer={vehicle.currentOdometer}
-                    itemId={item.id}
-                    itemName={item.name}
-                    itemNote={item.note}
-                    priority={item.priority}
-                  />
-                ))}
-                <Text>Maintenance</Text>
-                {sortedMaintenanceItems?.map(({ item, due }) => (
-                  <MaintenanceCard
-                    key={item.id}
-                    vehicleId={vehicleId}
-                    itemId={item.id}
-                    name={item.name}
-                    itemNote={item.note}
-                    dateServiced={item.dateServiced}
-                    mileageServiced={item.mileageServiced}
-                    intervalKm={item.intervalKm}
-                    intervalTime={item.intervalTime}
-                    currentOdometer={vehicle.currentOdometer}
-                    priority={item.priority}
-                    progressBar={due}
-                  />
-                ))}
-              </View>
-            </ScrollView>
-          </>
-        )}
-      </Surface>
-    </SafeAreaView>
+        <VehicleInformation vehicleId={vehicleId} vehicle={vehicle} />
+      </View>
+
+      {vehicleId != null && vehicle != null && (
+        <>
+          <ItemsRow vehicleId={vehicleId} />
+          <Divider />
+          <ScrollView>
+            <View style={{ gap: 16 }}>
+              <Text>Task</Text>
+              {sortedTaskItems?.map((item) => (
+                <TaskCard
+                  key={item.id}
+                  vehicleId={vehicleId}
+                  currentOdometer={vehicle.currentOdometer}
+                  itemId={item.id}
+                  itemName={item.name}
+                  itemNote={item.note}
+                  priority={item.priority}
+                />
+              ))}
+              <Text>Maintenance</Text>
+              {sortedMaintenanceItems?.map(({ item, due }) => (
+                <MaintenanceCard
+                  key={item.id}
+                  vehicleId={vehicleId}
+                  itemId={item.id}
+                  name={item.name}
+                  itemNote={item.note}
+                  dateServiced={item.dateServiced}
+                  mileageServiced={item.mileageServiced}
+                  intervalKm={item.intervalKm}
+                  intervalTime={item.intervalTime}
+                  currentOdometer={vehicle.currentOdometer}
+                  priority={item.priority}
+                  progressBar={due}
+                />
+              ))}
+            </View>
+          </ScrollView>
+        </>
+      )}
+    </Surface>
   );
 }
 
