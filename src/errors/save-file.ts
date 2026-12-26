@@ -1,4 +1,4 @@
-import type { FolderManager } from "@/fs-adapters/manager/folder-manager.web";
+import type { FolderManager } from "@/filesystem/adapters/manager/folder-manager.web";
 import type { FileRecoveryAction } from "@/models/states";
 import { getServiceData } from "@/state/service-data-store";
 import { handleSaveFileError } from "./handle-save-file-error";

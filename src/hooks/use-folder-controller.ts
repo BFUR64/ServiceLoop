@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { FolderController } from "../controllers/folder-controller";
+import { FolderController } from "../filesystem/folder-controller";
 import { useWarningSnack } from "./use-warning-snack";
 
 export const folderController = new FolderController();

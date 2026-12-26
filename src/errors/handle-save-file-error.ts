@@ -1,7 +1,7 @@
 import {
-  SaveFileErrorCode,
-  type SaveFileError,
-} from "@/fs-adapters/provider/file-provider.interface";
+    SaveFileErrorCode,
+    type SaveFileError,
+} from "@/filesystem/adapters/provider/file-provider.interface";
 import type { FileRecoveryAction } from "@/models/states";
 import { assertNever } from "@/utils/assertion";
 

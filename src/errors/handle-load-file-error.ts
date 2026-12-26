@@ -1,8 +1,8 @@
-import type { FolderManager } from "@/fs-adapters/manager/folder-manager";
+import type { FolderManager } from "@/filesystem/adapters/manager/folder-manager.web";
 import {
-  LoadFileErrorCode,
-  type LoadFileError,
-} from "@/fs-adapters/provider/file-provider.interface";
+    LoadFileErrorCode,
+    type LoadFileError,
+} from "@/filesystem/adapters/provider/file-provider.interface";
 import type { FileRecoveryAction } from "@/models/states";
 import { assertNever } from "@/utils/assertion";
 import { saveFile } from "./save-file";

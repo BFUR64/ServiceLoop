@@ -1,7 +1,7 @@
 import type { WarningSnackAction } from "@/components/snackbars/SnackContext";
 import { handleLoadFileError } from "@/errors/handle-load-file-error";
 import { saveFile } from "@/errors/save-file";
-import { RequestFolderAccessErrorCode } from "@/fs-adapters/persistence/folder-persistence.interface";
+import { RequestFolderAccessErrorCode } from "@/filesystem/adapters/persistence/folder-persistence.interface";
 import { folderManager } from "@/initialization/bootstrap";
 import type { DialogState, ErrorState } from "@/models/states";
 import { saveToDb } from "@/state/service-data-database.web";
