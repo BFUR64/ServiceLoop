@@ -2,7 +2,7 @@ import type { VehicleData } from "@/models/service-data";
 import { updateVehicle } from "@/state/service-data-mutation";
 import { normalizeOdometer } from "@/utils/input-utils";
 import { useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { Card, IconButton, Text, TextInput } from "react-native-paper";
 import ViewNoteDialog from "../modals/ViewNoteDialog";
@@ -43,6 +43,10 @@ export default function VehicleInformation({
   const [currentOdometer, setCurrentOdometer] = useState(
     String(vehicle?.currentOdometer ?? 0),
   );
+
+  useEffect(() => {
+    setCurrentOdometer(String(vehicle?.currentOdometer ?? 0));
+  }, [vehicleId, vehicle?.currentOdometer]);
 
   const noVehicle =
     vehicleId == null || vehicleId === "undefined" || vehicle == null;

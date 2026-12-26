@@ -3,34 +3,11 @@ import type { FolderPersistence } from "../persistence/folder-persistence.interf
 import type { FolderPicker } from "../picker/folder-picker.interface";
 import {
   LoadFileErrorCode,
-  type FolderProvider,
-} from "../provider/folder-provider.interface";
+  type FileProvider,
+} from "../provider/file-provider.interface";
 import type { IFolderManager } from "./folder-manager.interface";
 
 export class FolderManager implements IFolderManager {
-  create(): Promise<IFolderManager> {
-    throw new Error("Method not implemented.");
-  }
-  picker: FolderPicker = {
-    async selectFolder() {
-      return ok(true);
-    },
-
-    async checkFolderAvailability() {
-      return ok(true);
-    },
-  };
-
-  provider: FolderProvider = {
-    async loadFile() {
-      return err({ type: LoadFileErrorCode.NOT_FOUND_ERROR });
-    },
-
-    async saveFile() {
-      return ok(undefined);
-    },
-  };
-
   persistence: FolderPersistence = {
     async requestFolderAccess() {
       return ok(true);
@@ -41,6 +18,32 @@ export class FolderManager implements IFolderManager {
     },
   };
 
+  picker: FolderPicker = {
+    async selectFolder() {
+      return ok(true);
+    },
+
+    async checkFolderAvailability() {
+      return ok(true);
+    },
+  };
+
+  provider: FileProvider = {
+    async loadFile() {
+      return err({ type: LoadFileErrorCode.NOT_FOUND_ERROR });
+    },
+
+    async saveFile() {
+      return ok(undefined);
+    },
+
+    getFileName() {
+      return null;
+    },
+  };
+}
+
+export class FolderManagerFactory {
   static async create(): Promise<IFolderManager> {
     return new FolderManager();
   }

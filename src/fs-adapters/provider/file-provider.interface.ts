@@ -31,7 +31,8 @@ export type SaveFileError =
   | { type: typeof SaveFileErrorCode.QUOTA_EXCEED_ERROR }
   | { type: typeof SaveFileErrorCode.ABORT_ERROR };
 
-export interface FolderProvider {
+export interface FileProvider {
   loadFile(): Promise<Result<ServiceData, LoadFileError>>;
   saveFile(data: ServiceData): Promise<Result<void, SaveFileError>>;
+  getFileName(): string | null;
 }

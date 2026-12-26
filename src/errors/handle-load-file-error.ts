@@ -1,23 +1,16 @@
-import type { WarningSnackAction } from "@/components/snackbars/SnackContext";
 import type { FolderManager } from "@/fs-adapters/manager/folder-manager";
 import {
   LoadFileErrorCode,
   type LoadFileError,
-} from "@/fs-adapters/provider/folder-provider.interface";
-import type { ErrorState } from "@/models/states";
+} from "@/fs-adapters/provider/file-provider.interface";
+import type { FileRecoveryAction } from "@/models/states";
 import { assertNever } from "@/utils/assertion";
 import { saveFile } from "./save-file";
 
 export async function handleLoadFileError(
   loadFileError: LoadFileError,
   folderManager: FolderManager,
-  reconcileDialogState: (error?: ErrorState) => Promise<void>,
-  showWarningSnack: (
-    message: string,
-    duration?: number,
-    action?: WarningSnackAction,
-  ) => void,
-) {
+): Promise<FileRecoveryAction> {
   switch (loadFileError.type) {
     case "INVALID_STATE_ERROR":
       throw new Error(
@@ -25,16 +18,13 @@ export async function handleLoadFileError(
       );
 
     case "NOT_FOUND_ERROR":
-      saveFile(folderManager, reconcileDialogState, showWarningSnack);
-      return;
+      return await saveFile(folderManager);
 
     case "FILE_CORRUPT_ERROR":
-      await reconcileDialogState("FILE_CORRUPT");
-      return;
+      return { type: "SET_DIALOG", dialog: "FILE_CORRUPT" };
 
     case "TYPE_MISMATCH_ERROR":
-      await reconcileDialogState("FILE_TYPE_MISMATCH");
-      return;
+      return { type: "SET_DIALOG", dialog: "FILE_TYPE_MISMATCH" };
 
     default:
       assertNever(loadFileError);

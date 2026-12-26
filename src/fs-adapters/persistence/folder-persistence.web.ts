@@ -69,7 +69,7 @@ export class WebFolderPersistence implements FolderPersistence {
     const handle = this.getHandle();
 
     if (handle.isErr()) {
-      return ok(false);
+      return err({ type: RequestFolderAccessErrorCode.INVALID_STATE_ERROR });
     }
 
     if (!SUPPORTS_FSA) {

@@ -1,19 +1,13 @@
 import type { WarningSnackAction } from "@/components/snackbars/SnackContext";
 import { handleLoadFileError } from "@/errors/handle-load-file-error";
+import { saveFile } from "@/errors/save-file";
 import { RequestFolderAccessErrorCode } from "@/fs-adapters/persistence/folder-persistence.interface";
 import { folderManager } from "@/initialization/bootstrap";
-import type { ErrorState } from "@/models/states";
+import type { DialogState, ErrorState } from "@/models/states";
 import { saveToDb } from "@/state/service-data-database";
 import { loadData } from "@/state/service-data-mutation";
 import { assertNever } from "@/utils/assertion";
 import { useState } from "react";
-
-export type DialogState =
-  | "NONE"
-  | "SELECT_FOLDER"
-  | "REQUEST_FOLDER_ACCESS"
-  | "FILE_TYPE_MISMATCH"
-  | "FILE_CORRUPT";
 
 export function useDialogState(
   bootstrapped: boolean,
@@ -25,7 +19,7 @@ export function useDialogState(
 ) {
   const [dialogState, setDialogState] = useState<DialogState>("NONE");
 
-  async function reconcileDialogState(errorState: ErrorState = "NONE") {
+  async function reconcileFolderState(errorState: ErrorState = "NONE") {
     if (!bootstrapped || folderManager == null) return;
 
     switch (errorState) {
@@ -49,13 +43,17 @@ export function useDialogState(
 
     if (hasFolderAccessResult.isErr()) {
       switch (hasFolderAccessResult.error.type) {
+        case "INVALID_STATE_ERROR":
+          setDialogState("SELECT_FOLDER");
+          return;
+
         case "WEB_FSA_ERROR":
           // TODO Web mode will use upload/download actions signaled via
           // TODO document events instead of a folder-access dialog
           return;
 
         default:
-          assertNever(hasFolderAccessResult.error.type);
+          assertNever(hasFolderAccessResult.error);
       }
     }
 
@@ -83,8 +81,51 @@ export function useDialogState(
       return;
     }
 
+    const loadFileResult = await folderManager.provider.loadFile();
+
+    if (loadFileResult.isErr()) {
+      const result = await handleLoadFileError(
+        loadFileResult.error,
+        folderManager,
+      );
+
+      switch (result.type) {
+        case "SET_DIALOG":
+          setDialogState(result.dialog);
+          return;
+
+        case "SHOW_WARNING":
+          showWarningSnack(result.message);
+          return;
+
+        case "SHOW_WARNING_WITH_RETRY":
+          showWarningSnack(result.message, result.duration, {
+            label: "Retry",
+            onPress: executeSaveFile,
+          });
+          return;
+
+        default:
+          assertNever(result);
+      }
+    }
+
+    await saveToDb(loadFileResult.value);
     await loadData();
     setDialogState("NONE");
+  }
+
+  async function executeSaveFile() {
+    if (folderManager == null) return;
+
+    const result = await saveFile(folderManager);
+
+    if (
+      result.type != "SET_DIALOG" ||
+      (result.type == "SET_DIALOG" && result.dialog != "NONE")
+    ) {
+      showWarningSnack("Failed to save. Reload the browser whenever possible");
+    }
   }
 
   async function selectFolder() {
@@ -102,20 +143,7 @@ export function useDialogState(
 
     if (!selectFolderResult.value) return;
 
-    const loadFileResult = await folderManager.provider.loadFile();
-
-    if (loadFileResult.isErr()) {
-      await handleLoadFileError(
-        loadFileResult.error,
-        folderManager,
-        reconcileDialogState,
-        showWarningSnack,
-      );
-      return;
-    }
-
-    await saveToDb(loadFileResult.value);
-    await reconcileDialogState();
+    await reconcileFolderState();
   }
 
   async function requestFolderAccess() {
@@ -147,12 +175,12 @@ export function useDialogState(
       }
     }
 
-    await reconcileDialogState();
+    await reconcileFolderState();
   }
 
   return {
     dialogState,
-    reconcileDialogState,
+    reconcileDialogState: reconcileFolderState,
     selectFolder,
     requestFolderAccess,
   };

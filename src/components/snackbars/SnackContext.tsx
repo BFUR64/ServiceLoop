@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useCallback, useState } from "react";
 import { Platform } from "react-native";
 import { Portal, Snackbar } from "react-native-paper";
 
@@ -28,20 +28,19 @@ export function WarningSnackProvider({
   const [duration, setDuration] = useState(3000);
   const [action, setAction] = useState<WarningSnackAction | undefined>();
 
-  function showWarningSnack(
-    message: string,
-    duration = 3000,
-    action?: WarningSnackAction,
-  ) {
-    setMessage(message);
-    setDuration(duration);
-    setAction(action);
-    setVisible(true);
-  }
+  const showWarningSnack = useCallback(
+    (message: string, duration = 3000, action?: WarningSnackAction) => {
+      setMessage(message);
+      setDuration(duration);
+      setAction(action);
+      setVisible(true);
+    },
+    [],
+  );
 
-  function dismissWarningSnack() {
+  const dismissWarningSnack = useCallback(() => {
     setVisible(false);
-  }
+  }, []);
 
   const isWeb = Platform.OS === "web";
 

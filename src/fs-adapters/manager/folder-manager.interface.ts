@@ -1,11 +1,9 @@
 import type { FolderPersistence } from "../persistence/folder-persistence.interface";
 import type { FolderPicker } from "../picker/folder-picker.interface";
-import type { FolderProvider } from "../provider/folder-provider.interface";
+import type { FileProvider } from "../provider/file-provider.interface";
 
 export interface IFolderManager {
   readonly picker: FolderPicker;
-  readonly provider: FolderProvider;
+  readonly provider: FileProvider;
   readonly persistence: FolderPersistence;
-
-  create(): Promise<IFolderManager>;
 }

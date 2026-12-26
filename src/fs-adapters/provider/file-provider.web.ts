@@ -5,18 +5,22 @@ import type { WebFolderPicker } from "../picker/folder-picker.web";
 import {
   LoadFileErrorCode,
   SaveFileErrorCode,
-  type FolderProvider,
+  type FileProvider,
   type LoadFileError,
   type SaveFileError,
-} from "./folder-provider.interface";
+} from "./file-provider.interface";
 
 export const FILE_NAME = "service-loop.json";
 
-export class WebFolderProvider implements FolderProvider {
+export class WebFileProvider implements FileProvider {
+  fileName: string | null;
+
   persistence: WebFolderPersistence;
   picker: WebFolderPicker;
 
   constructor(persistence: WebFolderPersistence, picker: WebFolderPicker) {
+    this.fileName = null;
+
     this.persistence = persistence;
     this.picker = picker;
   }
@@ -42,8 +46,10 @@ export class WebFolderProvider implements FolderProvider {
       const fileHandle = await handle.getFileHandle(FILE_NAME);
       const file = await fileHandle.getFile();
       const text = await file.text();
+      const parsedText = JSON.parse(text) as ServiceData;
+      this.fileName = file.name;
 
-      return ok(JSON.parse(text) as ServiceData);
+      return ok(parsedText);
     } catch (error) {
       if (error instanceof SyntaxError) {
         return err({ type: LoadFileErrorCode.FILE_CORRUPT_ERROR });
@@ -134,5 +140,9 @@ export class WebFolderProvider implements FolderProvider {
         },
       );
     }
+  }
+
+  getFileName(): string | null {
+    return this.fileName;
   }
 }
