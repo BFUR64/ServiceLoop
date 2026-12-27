@@ -1,18 +1,14 @@
 import type { WarningSnackAction } from "@/components/snackbars/SnackContext";
-import { handleLoadFileError } from "@/errors/handle-load-file-error";
-import { handleSaveFileError } from "@/errors/handle-save-file-error";
 import { RequestFolderAccessErrorCode } from "@/filesystem/adapters/persistence/folder-persistence.interface";
 import { folderManager } from "@/initialization/bootstrap";
-import type {
-  DialogState,
-  ErrorState,
-  FileRecoveryAction,
-} from "@/models/states";
+import type { DialogState, ErrorState } from "@/models/states";
 import { saveToDb } from "@/state/service-data-database.web";
 import { loadData } from "@/state/service-data-mutation";
-import { getServiceData } from "@/state/service-data-store";
 import { assertNever } from "@/utils/assertion";
 import type { FolderManager } from "./adapters/manager/folder-manager.web";
+import { handleLoadFileError } from "./folder-file-error-handler";
+import { FolderFileHandler } from "./folder-file-handler";
+import { FolderState } from "./folder-state";
 
 type WarningSnackHandler = (
   message: string,
@@ -21,29 +17,10 @@ type WarningSnackHandler = (
 ) => void;
 
 export class FolderController {
+  readonly folderState = new FolderState();
+  private folderFileHandler = new FolderFileHandler();
+
   private showWarningSnack?: WarningSnackHandler;
-  private dialogState: DialogState = "NONE";
-  private listeners = new Set<() => void>();
-
-  subscribe = (listener: () => void) => {
-    this.listeners.add(listener);
-
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
-
-  getDialogState = () => {
-    return this.dialogState;
-  };
-
-  private setDialogState = (state: DialogState) => {
-    if (this.dialogState === state) return;
-
-    this.dialogState = state;
-
-    this.listeners.forEach((listener) => listener());
-  };
 
   setWarningHandler = (handler: WarningSnackHandler) => {
     this.showWarningSnack = handler;
@@ -84,10 +61,9 @@ export class FolderController {
           );
 
         case "WEB_FSA_ERROR":
-          // Handled earlier by reconcileDialogState(); this branch is
-          // unreachable in practice for unsupported browsers. No recovery
-          // action to take here.
-          return;
+          throw new Error(
+            `Unexpected folder access error: ${RequestFolderAccessErrorCode.WEB_FSA_ERROR}`,
+          );
 
         default:
           assertNever(requestFolderAccessResult.error);
@@ -100,36 +76,37 @@ export class FolderController {
   reconcileFolderState = async (errorState: ErrorState = "NONE") => {
     if (folderManager == null) return;
 
-    switch (errorState) {
-      case "NONE":
-        break;
-
-      case "FILE_TYPE_MISMATCH":
-        this.setDialogState("FILE_TYPE_MISMATCH");
-        return;
-
-      case "FILE_CORRUPT":
-        this.setDialogState("FILE_CORRUPT");
-        return;
-
-      default:
-        assertNever(errorState);
+    if (errorState !== "NONE") {
+      this.folderState.setDialogState(errorState);
+      return;
     }
 
+    const dialog = await this.checkFolderReadiness(folderManager);
+
+    if (dialog !== "NONE") {
+      this.folderState.setDialogState(dialog);
+      return;
+    }
+
+    await this.loadFileAndSynchronizeData(folderManager);
+  };
+
+  private checkFolderReadiness = async (
+    folderManager: FolderManager,
+  ): Promise<DialogState> => {
     const hasFolderAccessResult =
       await folderManager.persistence.hasFolderAccess();
 
     if (hasFolderAccessResult.isErr()) {
       switch (hasFolderAccessResult.error.type) {
         case "INVALID_STATE_ERROR":
-          this.setDialogState("SELECT_FOLDER");
-          return;
+          return "SELECT_FOLDER";
 
         case "WEB_FSA_ERROR":
           // TODO Web mode will use upload/download actions signaled via
           // TODO document events instead of a folder-access dialog
           // TODO Honestly we could just show a snack warning since the rest of the code will work regardless (with a few caveats)
-          return;
+          return "NONE";
 
         default:
           assertNever(hasFolderAccessResult.error);
@@ -137,8 +114,7 @@ export class FolderController {
     }
 
     if (!hasFolderAccessResult.value) {
-      this.setDialogState("REQUEST_FOLDER_ACCESS");
-      return;
+      return "REQUEST_FOLDER_ACCESS";
     }
 
     const folderAvailabilityResult =
@@ -147,8 +123,7 @@ export class FolderController {
     if (folderAvailabilityResult.isErr()) {
       switch (folderAvailabilityResult.error.type) {
         case "NOT_ALLOWED_ERROR":
-          this.setDialogState("SELECT_FOLDER");
-          return;
+          return "SELECT_FOLDER";
 
         default:
           assertNever(folderAvailabilityResult.error.type);
@@ -156,22 +131,25 @@ export class FolderController {
     }
 
     if (!folderAvailabilityResult.value) {
-      this.setDialogState("SELECT_FOLDER");
-      return;
+      return "SELECT_FOLDER";
     }
 
+    return "NONE";
+  };
+
+  private loadFileAndSynchronizeData = async (folderManager: FolderManager) => {
     const loadFileResult = await folderManager.provider.loadFile();
 
     if (loadFileResult.isErr()) {
       const result = await handleLoadFileError(
         loadFileResult.error,
         folderManager,
-        this.persistServiceData,
+        this.folderFileHandler.saveServiceData,
       );
 
       switch (result.type) {
         case "SET_DIALOG":
-          this.setDialogState(result.dialog);
+          this.folderState.setDialogState(result.dialog);
           return;
 
         case "SHOW_WARNING":
@@ -181,7 +159,7 @@ export class FolderController {
         case "SHOW_WARNING_WITH_RETRY":
           this.showWarningSnack?.(result.message, result.duration, {
             label: "Retry",
-            onPress: this.saveFile,
+            onPress: async () => this.saveFile(folderManager),
           });
           return;
 
@@ -192,33 +170,16 @@ export class FolderController {
 
     await saveToDb(loadFileResult.value);
     await loadData();
-    this.setDialogState("NONE");
+    this.folderState.setDialogState("NONE");
   };
 
-  saveFile = async () => {
-    if (folderManager == null) return;
+  private saveFile = async (folderManager: FolderManager) => {
+    const result = await this.folderFileHandler.saveServiceData(folderManager);
 
-    const result = await this.persistServiceData(folderManager);
-
-    if (
-      result.type != "SET_DIALOG" ||
-      (result.type == "SET_DIALOG" && result.dialog != "NONE")
-    ) {
+    if (result.type !== "SET_DIALOG" || result.dialog !== "NONE") {
       this.showWarningSnack?.(
         "Failed to save. Reload the browser whenever possible",
       );
     }
-  };
-
-  persistServiceData = async (
-    folderManager: FolderManager,
-  ): Promise<FileRecoveryAction> => {
-    const result = await folderManager.provider.saveFile(getServiceData());
-
-    if (result.isErr()) {
-      return handleSaveFileError(result.error);
-    }
-
-    return { type: "SET_DIALOG", dialog: "NONE" };
   };
 }

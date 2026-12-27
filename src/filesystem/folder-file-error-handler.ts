@@ -1,9 +1,39 @@
-import {
-    SaveFileErrorCode,
-    type SaveFileError,
-} from "@/filesystem/adapters/provider/file-provider.interface";
 import type { FileRecoveryAction } from "@/models/states";
 import { assertNever } from "@/utils/assertion";
+import type { FolderManager } from "./adapters/manager/folder-manager.web";
+import {
+    LoadFileErrorCode,
+    SaveFileErrorCode,
+    type LoadFileError,
+    type SaveFileError,
+} from "./adapters/provider/file-provider.interface";
+
+export async function handleLoadFileError(
+  loadFileError: LoadFileError,
+  folderManager: FolderManager,
+  saveServiceData: (
+    folderManager: FolderManager,
+  ) => Promise<FileRecoveryAction>,
+): Promise<FileRecoveryAction> {
+  switch (loadFileError.type) {
+    case "INVALID_STATE_ERROR":
+      throw new Error(
+        `Unexpected load file error: ${LoadFileErrorCode.INVALID_STATE_ERROR}`,
+      );
+
+    case "NOT_FOUND_ERROR":
+      return await saveServiceData(folderManager);
+
+    case "FILE_CORRUPT_ERROR":
+      return { type: "SET_DIALOG", dialog: "FILE_CORRUPT" };
+
+    case "TYPE_MISMATCH_ERROR":
+      return { type: "SET_DIALOG", dialog: "FILE_TYPE_MISMATCH" };
+
+    default:
+      assertNever(loadFileError);
+  }
+}
 
 export function handleSaveFileError(
   saveFileError: SaveFileError,

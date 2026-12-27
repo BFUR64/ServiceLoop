@@ -6,9 +6,9 @@ export const folderController = new FolderController();
 
 export function useFolderController() {
   const dialogState = useSyncExternalStore(
-    folderController.subscribe,
-    folderController.getDialogState,
-    folderController.getDialogState,
+    folderController.folderState.subscribe,
+    folderController.folderState.getDialogState,
+    folderController.folderState.getDialogState,
   );
 
   const { showWarningSnack } = useWarningSnack();
