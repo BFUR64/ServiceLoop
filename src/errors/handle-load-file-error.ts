@@ -1,15 +1,17 @@
 import type { FolderManager } from "@/filesystem/adapters/manager/folder-manager.web";
 import {
-    LoadFileErrorCode,
-    type LoadFileError,
+  LoadFileErrorCode,
+  type LoadFileError,
 } from "@/filesystem/adapters/provider/file-provider.interface";
 import type { FileRecoveryAction } from "@/models/states";
 import { assertNever } from "@/utils/assertion";
-import { saveFile } from "./save-file";
 
 export async function handleLoadFileError(
   loadFileError: LoadFileError,
   folderManager: FolderManager,
+  persistServiceData: (
+    folderManager: FolderManager,
+  ) => Promise<FileRecoveryAction>,
 ): Promise<FileRecoveryAction> {
   switch (loadFileError.type) {
     case "INVALID_STATE_ERROR":
@@ -18,7 +20,7 @@ export async function handleLoadFileError(
       );
 
     case "NOT_FOUND_ERROR":
-      return await saveFile(folderManager);
+      return await persistServiceData(folderManager);
 
     case "FILE_CORRUPT_ERROR":
       return { type: "SET_DIALOG", dialog: "FILE_CORRUPT" };

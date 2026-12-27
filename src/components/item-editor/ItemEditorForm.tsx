@@ -24,7 +24,10 @@ interface ItemEditFormProp {
   itemId?: string;
 }
 
-export default function ItemEditForm({ vehicleId, itemId }: ItemEditFormProp) {
+export default function ItemEditorForm({
+  vehicleId,
+  itemId,
+}: ItemEditFormProp) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 

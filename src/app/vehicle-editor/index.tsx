@@ -1,5 +1,5 @@
-import VehicleEditForm from "@/components/vehicle-editor/VehicleEditForm";
+import VehicleEditorForm from "@/components/vehicle-editor/VehicleEditorForm";
 
 export default function VehiclePage() {
-  return <VehicleEditForm />;
+  return <VehicleEditorForm />;
 }

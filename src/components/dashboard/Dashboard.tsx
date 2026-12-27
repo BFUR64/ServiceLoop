@@ -1,11 +1,5 @@
 import { useServiceData } from "@/hooks/use-service-data";
-import type {
-  IntervalTime,
-  MaintenanceItem,
-  TaskItem,
-  VehicleData,
-} from "@/models/service-data";
-import { convertMsToDay, convertToDay } from "@/utils/time-calculator";
+import { sortMaintenanceItems, sortTaskItems } from "@/utils/sorters";
 import { ScrollView, View } from "react-native";
 import { Divider, Surface, Text } from "react-native-paper";
 import Animated, { LinearTransition } from "react-native-reanimated";
@@ -108,80 +102,4 @@ export default function Dashboard({ selectedVehicleId }: DashboardProp) {
       )}
     </Surface>
   );
-}
-
-function sortMaintenanceItems(
-  vehicle: VehicleData | undefined,
-): { item: MaintenanceItem; due: number }[] | undefined {
-  return vehicle?.maintenanceItems
-    .map((item) => ({
-      item,
-      due: calculateDue({
-        ...item,
-        currentOdometer: vehicle.currentOdometer,
-      }),
-    }))
-    .sort((a, b) => {
-      const priorityDiff = Number(b.item.priority) - Number(a.item.priority);
-
-      if (priorityDiff !== 0) return priorityDiff;
-
-      const dueDiff = a.due - b.due;
-
-      if (dueDiff !== 0) return dueDiff;
-
-      return a.item.name.localeCompare(b.item.name);
-    });
-}
-
-function sortTaskItems(
-  vehicle: VehicleData | undefined,
-): TaskItem[] | undefined {
-  return vehicle?.taskItems
-    ? [...vehicle.taskItems].sort(
-        (a, b) => Number(b.priority) - Number(a.priority),
-      )
-    : undefined;
-}
-
-interface CalculateDueProp {
-  dateServiced: string;
-  mileageServiced: number;
-  intervalKm: number | null;
-  intervalTime: IntervalTime;
-  currentOdometer: number;
-}
-
-function calculateDue({
-  dateServiced,
-  mileageServiced,
-  intervalKm,
-  intervalTime,
-  currentOdometer,
-}: CalculateDueProp) {
-  const ratios: number[] = [];
-
-  // Distance-based progress
-  if (intervalKm !== null && intervalKm > 0) {
-    const kmSince = currentOdometer - mileageServiced;
-    ratios.push(kmSince / intervalKm);
-  }
-
-  // Time-based progress
-  if (intervalTime.value !== null && intervalTime.value > 0) {
-    const intervalDays = convertToDay(intervalTime.unit, intervalTime.value);
-    const daysSince = convertMsToDay(
-      Date.now() - new Date(dateServiced).getTime(),
-    );
-    ratios.push(daysSince / intervalDays);
-  }
-
-  // No maintenance interval configured
-  if (ratios.length === 0) return 100;
-
-  // Worst-case = whichever is furthest along
-  const worst = Math.max(...ratios);
-
-  // Flip to countdown: 1 = healthy, 0 = due, no minimum clamp for sorting
-  return Math.min(1, 1 - worst);
 }

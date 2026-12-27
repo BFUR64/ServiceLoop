@@ -36,7 +36,7 @@ interface VehicleEditorProp {
   vehicleId?: string;
 }
 
-export default function VehicleEditForm({ vehicleId }: VehicleEditorProp) {
+export default function VehicleEditorForm({ vehicleId }: VehicleEditorProp) {
   const router = useRouter();
 
   const serviceData = useServiceData();

@@ -96,12 +96,12 @@ export default function RootLayout() {
               />
 
               <Stack.Screen
-                name="item-edit/[vehicleId]/[itemId]"
+                name="item-editor/[vehicleId]/[itemId]"
                 options={{ title: "Item Edit" }}
               />
 
               <Stack.Screen
-                name="item-edit/[vehicleId]"
+                name="item-editor/[vehicleId]"
                 options={{ title: "Add Item" }}
               />
             </Stack>

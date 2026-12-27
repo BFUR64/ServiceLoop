@@ -1,12 +1,18 @@
 import type { WarningSnackAction } from "@/components/snackbars/SnackContext";
 import { handleLoadFileError } from "@/errors/handle-load-file-error";
-import { saveFile } from "@/errors/save-file";
+import { handleSaveFileError } from "@/errors/handle-save-file-error";
 import { RequestFolderAccessErrorCode } from "@/filesystem/adapters/persistence/folder-persistence.interface";
 import { folderManager } from "@/initialization/bootstrap";
-import type { DialogState, ErrorState } from "@/models/states";
+import type {
+  DialogState,
+  ErrorState,
+  FileRecoveryAction,
+} from "@/models/states";
 import { saveToDb } from "@/state/service-data-database.web";
 import { loadData } from "@/state/service-data-mutation";
+import { getServiceData } from "@/state/service-data-store";
 import { assertNever } from "@/utils/assertion";
+import type { FolderManager } from "./adapters/manager/folder-manager.web";
 
 type WarningSnackHandler = (
   message: string,
@@ -122,6 +128,7 @@ export class FolderController {
         case "WEB_FSA_ERROR":
           // TODO Web mode will use upload/download actions signaled via
           // TODO document events instead of a folder-access dialog
+          // TODO Honestly we could just show a snack warning since the rest of the code will work regardless (with a few caveats)
           return;
 
         default:
@@ -159,6 +166,7 @@ export class FolderController {
       const result = await handleLoadFileError(
         loadFileResult.error,
         folderManager,
+        this.persistServiceData,
       );
 
       switch (result.type) {
@@ -173,7 +181,7 @@ export class FolderController {
         case "SHOW_WARNING_WITH_RETRY":
           this.showWarningSnack?.(result.message, result.duration, {
             label: "Retry",
-            onPress: this.executeSaveFile,
+            onPress: this.saveFile,
           });
           return;
 
@@ -187,10 +195,10 @@ export class FolderController {
     this.setDialogState("NONE");
   };
 
-  private executeSaveFile = async () => {
+  saveFile = async () => {
     if (folderManager == null) return;
 
-    const result = await saveFile(folderManager);
+    const result = await this.persistServiceData(folderManager);
 
     if (
       result.type != "SET_DIALOG" ||
@@ -200,5 +208,17 @@ export class FolderController {
         "Failed to save. Reload the browser whenever possible",
       );
     }
+  };
+
+  persistServiceData = async (
+    folderManager: FolderManager,
+  ): Promise<FileRecoveryAction> => {
+    const result = await folderManager.provider.saveFile(getServiceData());
+
+    if (result.isErr()) {
+      return handleSaveFileError(result.error);
+    }
+
+    return { type: "SET_DIALOG", dialog: "NONE" };
   };
 }

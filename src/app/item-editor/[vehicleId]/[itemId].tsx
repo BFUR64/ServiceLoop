@@ -1,4 +1,4 @@
-import ItemEditForm from "@/components/item-editor/ItemEditForm";
+import ItemEditorForm from "@/components/item-editor/ItemEditorForm";
 import { useLocalSearchParams } from "expo-router";
 
 export default function ItemEditPage() {
@@ -7,5 +7,5 @@ export default function ItemEditPage() {
     itemId: string;
   }>();
 
-  return <ItemEditForm vehicleId={vehicleId} itemId={itemId} />;
+  return <ItemEditorForm vehicleId={vehicleId} itemId={itemId} />;
 }

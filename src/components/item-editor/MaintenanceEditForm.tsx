@@ -25,7 +25,7 @@ import {
   registerTranslation,
 } from "react-native-paper-dates";
 import ConfirmationDialog from "../modals/ConfirmationDialog";
-import type { ItemDraft } from "./ItemEditForm";
+import type { ItemDraft } from "./ItemEditorForm";
 
 registerTranslation("en", en);
 

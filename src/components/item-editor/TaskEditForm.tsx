@@ -10,7 +10,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Button, useTheme } from "react-native-paper";
 import ConfirmationDialog from "../modals/ConfirmationDialog";
-import type { ItemDraft } from "./ItemEditForm";
+import type { ItemDraft } from "./ItemEditorForm";
 
 interface TaskEditFormProp {
   vehicleId: string;
