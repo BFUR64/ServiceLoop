@@ -1,4 +1,4 @@
-import type { DialogState } from "@/models/states";
+import type { DialogState } from "@/models/types";
 
 export class FolderState {
   private dialogState: DialogState = "NONE";

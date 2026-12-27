@@ -1,8 +1,15 @@
 import { useFolderController } from "@/hooks/use-folder-controller";
 import { folderManager } from "@/initialization/bootstrap";
+import { SUPPORTS_FSA } from "@/models/constants";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Button, Surface, TextInput, useTheme } from "react-native-paper";
+import {
+  Button,
+  HelperText,
+  Surface,
+  TextInput,
+  useTheme,
+} from "react-native-paper";
 import ConfirmationDialog from "./modals/ConfirmationDialog";
 
 interface DialogState {
@@ -48,14 +55,25 @@ export default function Settings() {
 
   return (
     <Surface style={{ flex: 1, gap: 16, padding: 16 }}>
-      <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
-        <TextInput
-          mode="outlined"
-          value={`📁 ${fileName ?? "No File Selected"}`}
-        />
-        <Button mode="contained" onPress={changeFolder}>
-          Change Folder
-        </Button>
+      <View>
+        <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
+          <TextInput
+            mode="outlined"
+            disabled={!SUPPORTS_FSA}
+            value={`📁 ${fileName ?? "No File Selected"}`}
+          />
+          <Button
+            mode="contained"
+            disabled={!SUPPORTS_FSA}
+            onPress={changeFolder}
+          >
+            Change Folder
+          </Button>
+        </View>
+        <HelperText type="error" visible={!SUPPORTS_FSA}>
+          Unsupported browser. Folder selection is unavailable. Only manual file
+          downloads and uploads are supported.
+        </HelperText>
       </View>
 
       <View style={{ flexDirection: "row" }}>

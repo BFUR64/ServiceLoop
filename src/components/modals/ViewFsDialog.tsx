@@ -1,5 +1,5 @@
 import { useFolderController } from "@/hooks/use-folder-controller";
-import type { DialogState } from "@/models/states";
+import type { DialogState } from "@/models/types";
 import { assertNever } from "@/utils/assertion";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
@@ -139,6 +139,7 @@ function ReturnDialog({
         </>
       );
 
+    case "WEB_FSA_MODE":
     case "NONE":
       return null;
 

@@ -1,11 +1,11 @@
-import type { FileRecoveryAction } from "@/models/states";
+import type { FileRecoveryAction } from "@/models/types";
 import { assertNever } from "@/utils/assertion";
-import type { FolderManager } from "./adapters/manager/folder-manager.web";
+import type { FolderManager } from "./adapters/manager/folder-manager";
 import {
-    LoadFileErrorCode,
-    SaveFileErrorCode,
-    type LoadFileError,
-    type SaveFileError,
+  LoadFileErrorCode,
+  SaveFileErrorCode,
+  type LoadFileError,
+  type SaveFileError,
 } from "./adapters/provider/file-provider.interface";
 
 export async function handleLoadFileError(

@@ -5,7 +5,8 @@ export type DialogState =
   | "SELECT_FOLDER"
   | "REQUEST_FOLDER_ACCESS"
   | "FILE_TYPE_MISMATCH"
-  | "FILE_CORRUPT";
+  | "FILE_CORRUPT"
+  | "WEB_FSA_MODE";
 
 export type FileRecoveryAction =
   | { type: "SET_DIALOG"; dialog: DialogState }

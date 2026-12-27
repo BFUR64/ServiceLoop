@@ -1,8 +1,6 @@
+import { SUPPORTS_FSA } from "@/models/constants";
 import { err, ok, Result } from "neverthrow";
-import {
-  SUPPORTS_FSA,
-  type WebFolderPersistence,
-} from "../persistence/folder-persistence.web";
+import { type WebFolderPersistence } from "../persistence/folder-persistence.web";
 import {
   FolderAvailabilityErrorCode,
   SelectFolderErrorCode,

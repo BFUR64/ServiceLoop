@@ -82,7 +82,7 @@ export default function ActionCard({
           icon={"pencil"}
           onPress={() =>
             router.navigate({
-              pathname: "/item-edit/[vehicleId]/[itemId]",
+              pathname: "/item-editor/[vehicleId]/[itemId]",
               params: { vehicleId, itemId },
             })
           }

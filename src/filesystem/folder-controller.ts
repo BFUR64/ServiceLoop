@@ -1,11 +1,17 @@
 import type { WarningSnackAction } from "@/components/snackbars/SnackContext";
 import { RequestFolderAccessErrorCode } from "@/filesystem/adapters/persistence/folder-persistence.interface";
 import { folderManager } from "@/initialization/bootstrap";
-import type { DialogState, ErrorState } from "@/models/states";
-import { saveToDb } from "@/state/service-data-database.web";
+import type { ServiceData } from "@/models/service-data";
+import type {
+  DialogState,
+  ErrorState,
+  FileRecoveryAction,
+} from "@/models/types";
+import { initFileUpdater } from "@/services/FileUpdater";
+import { loadFromDb, saveToDb } from "@/state/service-data-database";
 import { loadData } from "@/state/service-data-mutation";
 import { assertNever } from "@/utils/assertion";
-import type { FolderManager } from "./adapters/manager/folder-manager.web";
+import type { FolderManager } from "./adapters/manager/folder-manager";
 import { handleLoadFileError } from "./folder-file-error-handler";
 import { FolderFileHandler } from "./folder-file-handler";
 import { FolderState } from "./folder-state";
@@ -15,6 +21,8 @@ type WarningSnackHandler = (
   duration?: number,
   action?: WarningSnackAction,
 ) => void;
+
+type ComparisonType = "FILE_NEWER" | "DB_NEWER" | "SYNCHRONIZED";
 
 export class FolderController {
   readonly folderState = new FolderState();
@@ -83,12 +91,14 @@ export class FolderController {
 
     const dialog = await this.checkFolderReadiness(folderManager);
 
+    if (dialog === "WEB_FSA_MODE") return;
+
     if (dialog !== "NONE") {
       this.folderState.setDialogState(dialog);
       return;
     }
 
-    await this.loadFileAndSynchronizeData(folderManager);
+    await this.initializeFolderData(folderManager);
   };
 
   private checkFolderReadiness = async (
@@ -103,10 +113,12 @@ export class FolderController {
           return "SELECT_FOLDER";
 
         case "WEB_FSA_ERROR":
-          // TODO Web mode will use upload/download actions signaled via
-          // TODO document events instead of a folder-access dialog
-          // TODO Honestly we could just show a snack warning since the rest of the code will work regardless (with a few caveats)
-          return "NONE";
+          // Web mode will use upload/download actions
+          this.showWarningSnack?.(
+            "You are using an unsupported browser. For the best experience, use a Chromium-based browser. Currently, only the Download and Upload features are available.",
+            10000,
+          );
+          return "WEB_FSA_MODE";
 
         default:
           assertNever(hasFolderAccessResult.error);
@@ -137,40 +149,51 @@ export class FolderController {
     return "NONE";
   };
 
-  private loadFileAndSynchronizeData = async (folderManager: FolderManager) => {
+  private initializeFolderData = async (folderManager: FolderManager) => {
     const loadFileResult = await folderManager.provider.loadFile();
 
     if (loadFileResult.isErr()) {
-      const result = await handleLoadFileError(
-        loadFileResult.error,
+      await this.handleLoadFileErrorReturn(
+        await handleLoadFileError(
+          loadFileResult.error,
+          folderManager,
+          this.folderFileHandler.saveServiceData,
+        ),
         folderManager,
-        this.folderFileHandler.saveServiceData,
       );
-
-      switch (result.type) {
-        case "SET_DIALOG":
-          this.folderState.setDialogState(result.dialog);
-          return;
-
-        case "SHOW_WARNING":
-          this.showWarningSnack?.(result.message);
-          return;
-
-        case "SHOW_WARNING_WITH_RETRY":
-          this.showWarningSnack?.(result.message, result.duration, {
-            label: "Retry",
-            onPress: async () => this.saveFile(folderManager),
-          });
-          return;
-
-        default:
-          assertNever(result);
-      }
+      return;
     }
 
     await saveToDb(loadFileResult.value);
     await loadData();
     this.folderState.setDialogState("NONE");
+
+    await initFileUpdater(folderManager, this.synchronizeFolderData);
+  };
+
+  private handleLoadFileErrorReturn = async (
+    result: FileRecoveryAction,
+    folderManager: FolderManager,
+  ) => {
+    switch (result.type) {
+      case "SET_DIALOG":
+        this.folderState.setDialogState(result.dialog);
+        return;
+
+      case "SHOW_WARNING":
+        this.showWarningSnack?.(result.message);
+        return;
+
+      case "SHOW_WARNING_WITH_RETRY":
+        this.showWarningSnack?.(result.message, result.duration, {
+          label: "Retry",
+          onPress: async () => this.saveFile(folderManager),
+        });
+        return;
+
+      default:
+        assertNever(result);
+    }
   };
 
   private saveFile = async (folderManager: FolderManager) => {
@@ -180,6 +203,61 @@ export class FolderController {
       this.showWarningSnack?.(
         "Failed to save. Reload the browser whenever possible",
       );
+    }
+  };
+
+  private synchronizeFolderData = async (folderManager: FolderManager) => {
+    const loadFileResult = await folderManager.provider.loadFile();
+
+    if (loadFileResult.isErr()) {
+      await this.handleLoadFileErrorReturn(
+        await handleLoadFileError(
+          loadFileResult.error,
+          folderManager,
+          this.folderFileHandler.saveServiceData,
+        ),
+        folderManager,
+      );
+      return;
+    }
+
+    const comparison = await this.compareFileWithDatabase(loadFileResult.value);
+
+    switch (comparison) {
+      case "FILE_NEWER":
+        await saveToDb(loadFileResult.value);
+        await loadData();
+        break;
+
+      case "DB_NEWER":
+        await this.saveFile(folderManager);
+        break;
+
+      case "SYNCHRONIZED":
+        break;
+
+      default:
+        assertNever(comparison);
+    }
+
+    this.folderState.setDialogState("NONE");
+  };
+
+  private compareFileWithDatabase = async (
+    serviceData: ServiceData,
+  ): Promise<ComparisonType> => {
+    const dbFile = await loadFromDb();
+
+    if (dbFile == null) {
+      return "FILE_NEWER";
+    }
+
+    if (serviceData.revision > dbFile.revision) {
+      return "FILE_NEWER";
+    } else if (dbFile.revision > serviceData.revision) {
+      return "DB_NEWER";
+    } else {
+      return "SYNCHRONIZED";
     }
   };
 }

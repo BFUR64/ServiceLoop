@@ -25,7 +25,7 @@ export default function ItemsRow({ vehicleId }: AddItemButtonProp) {
           mode="contained"
           onPress={() =>
             router.navigate({
-              pathname: "/item-edit/[vehicleId]",
+              pathname: "/item-editor/[vehicleId]",
               params: { vehicleId },
             })
           }
