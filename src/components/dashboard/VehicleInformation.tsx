@@ -4,7 +4,7 @@ import { normalizeOdometer } from "@/utils/input-utils";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { Card, IconButton, Text, TextInput } from "react-native-paper";
+import { Card, IconButton, Text, TextInput, Tooltip } from "react-native-paper";
 import ViewNoteDialog from "../modals/ViewNoteDialog";
 
 interface VehicleInformationProp {
@@ -88,23 +88,27 @@ export default function VehicleInformation({
                 </View>
               </View>
               <View style={{ gap: 8 }}>
-                <IconButton
-                  style={{ margin: 0 }}
-                  mode="outlined"
-                  icon={"comment-text"}
-                  onPress={() => setCommentVisible(true)}
-                />
-                <IconButton
-                  style={{ margin: 0 }}
-                  mode="outlined"
-                  icon={"pencil"}
-                  onPress={() =>
-                    router.navigate({
-                      pathname: "/vehicle-editor/[vehicleId]",
-                      params: { vehicleId },
-                    })
-                  }
-                />
+                <Tooltip title="View note">
+                  <IconButton
+                    style={{ margin: 0 }}
+                    mode="outlined"
+                    icon={"comment-text"}
+                    onPress={() => setCommentVisible(true)}
+                  />
+                </Tooltip>
+                <Tooltip title="Edit item">
+                  <IconButton
+                    style={{ margin: 0 }}
+                    mode="outlined"
+                    icon={"pencil"}
+                    onPress={() =>
+                      router.navigate({
+                        pathname: "/vehicle-editor/[vehicleId]",
+                        params: { vehicleId },
+                      })
+                    }
+                  />
+                </Tooltip>
               </View>
             </View>
           )}

@@ -9,7 +9,7 @@ import {
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
-import { IconButton } from "react-native-paper";
+import { IconButton, Tooltip } from "react-native-paper";
 
 interface ActionCardProp {
   vehicleId: string;
@@ -67,26 +67,32 @@ export default function ActionCard({
         </ScrollView>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <IconButton
-          style={{ margin: 0 }}
-          icon={"comment-text"}
-          onPress={() => setCommentVisible(true)}
-        />
-        <IconButton
-          style={{ margin: 0 }}
-          icon={priority ? "bookmark" : "bookmark-outline"}
-          onPress={() => void updateBookmark()}
-        />
-        <IconButton
-          style={{ margin: 0 }}
-          icon={"pencil"}
-          onPress={() =>
-            router.navigate({
-              pathname: "/item-editor/[vehicleId]/[itemId]",
-              params: { vehicleId, itemId },
-            })
-          }
-        />
+        <Tooltip title="View note">
+          <IconButton
+            style={{ margin: 0 }}
+            icon={"comment-text"}
+            onPress={() => setCommentVisible(true)}
+          />
+        </Tooltip>
+        <Tooltip title={priority ? "Remove favourite" : "Favourite item"}>
+          <IconButton
+            style={{ margin: 0 }}
+            icon={priority ? "star" : "star-outline"}
+            onPress={() => void updateBookmark()}
+          />
+        </Tooltip>
+        <Tooltip title="Edit item">
+          <IconButton
+            style={{ margin: 0 }}
+            icon={"pencil"}
+            onPress={() =>
+              router.navigate({
+                pathname: "/item-editor/[vehicleId]/[itemId]",
+                params: { vehicleId, itemId },
+              })
+            }
+          />
+        </Tooltip>
       </View>
 
       <ViewNoteDialog

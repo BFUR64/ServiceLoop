@@ -10,6 +10,7 @@ import {
   MD3LightTheme,
   PaperProvider,
   Surface,
+  Tooltip,
 } from "react-native-paper";
 
 export default function RootLayout() {
@@ -66,10 +67,12 @@ export default function RootLayout() {
                 headerRight: () =>
                   isDashboard &&
                   mounted && (
-                    <IconButton
-                      icon="cog"
-                      onPress={() => router.navigate("/settings")}
-                    />
+                    <Tooltip title="Go to settings">
+                      <IconButton
+                        icon="cog"
+                        onPress={() => router.navigate("/settings")}
+                      />
+                    </Tooltip>
                   ),
               }}
             >
