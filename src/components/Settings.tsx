@@ -2,7 +2,7 @@ import { useFolderController } from "@/hooks/use-folder-controller";
 import { folderManager } from "@/initialization/bootstrap";
 import { SUPPORTS_FSA } from "@/models/constants";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import {
   Button,
   HelperText,
@@ -53,24 +53,26 @@ export default function Settings() {
 
   const theme = useTheme();
 
+  const noFsaAndWeb = !SUPPORTS_FSA && Platform.OS === "web";
+
   return (
     <Surface style={{ flex: 1, gap: 16, padding: 16 }}>
       <View>
         <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
           <TextInput
             mode="outlined"
-            disabled={!SUPPORTS_FSA}
+            disabled={noFsaAndWeb}
             value={`📁 ${fileName ?? "No File Selected"}`}
           />
           <Button
             mode="contained"
-            disabled={!SUPPORTS_FSA}
+            disabled={noFsaAndWeb}
             onPress={changeFolder}
           >
             Change Folder
           </Button>
         </View>
-        <HelperText type="error" visible={!SUPPORTS_FSA}>
+        <HelperText type="error" visible={noFsaAndWeb}>
           Unsupported browser. Folder selection is unavailable. Only manual file
           downloads and uploads are supported.
         </HelperText>
