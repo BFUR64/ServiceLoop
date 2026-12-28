@@ -10,5 +10,5 @@ export async function initFileUpdater(
 
   timer = setInterval(async () => {
     await syncData(folderManager);
-  }, 5000);
+  }, 1000);
 }
