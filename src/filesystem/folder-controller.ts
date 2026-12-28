@@ -1,11 +1,12 @@
-import type { WarningSnackAction } from "@/components/snackbars/SnackContext";
 import { RequestFolderAccessErrorCode } from "@/filesystem/adapters/persistence/folder-persistence.interface";
 import { folderManager } from "@/initialization/bootstrap";
 import type { ServiceData } from "@/models/service-data";
 import type {
+  ComparisonType,
   DialogState,
   ErrorState,
-  FileRecoveryAction,
+  FileRecoveryResult,
+  WarningSnackHandler,
 } from "@/models/types";
 import { initFileUpdater } from "@/services/FileUpdater";
 import { loadFromDb, saveToDb } from "@/state/service-data-database";
@@ -15,14 +16,6 @@ import type { FolderManager } from "./adapters/manager/folder-manager";
 import { handleLoadFileError } from "./folder-file-error-handler";
 import { FolderFileHandler } from "./folder-file-handler";
 import { FolderState } from "./folder-state";
-
-type WarningSnackHandler = (
-  message: string,
-  duration?: number,
-  action?: WarningSnackAction,
-) => void;
-
-type ComparisonType = "FILE_NEWER" | "DB_NEWER" | "SYNCHRONIZED";
 
 export class FolderController {
   readonly folderState = new FolderState();
@@ -152,19 +145,28 @@ export class FolderController {
   private initializeFolderData = async (folderManager: FolderManager) => {
     const loadFileResult = await folderManager.provider.loadFile();
 
+    let serviceData: ServiceData;
+
     if (loadFileResult.isErr()) {
-      await this.handleLoadFileErrorReturn(
-        await handleLoadFileError(
-          loadFileResult.error,
-          folderManager,
-          this.folderFileHandler.saveServiceData,
-        ),
+      const recoveryResult = await handleLoadFileError(
+        loadFileResult.error,
+        folderManager,
+        this.folderFileHandler.saveServiceData,
+      );
+
+      const recoveredData = await this.handleLoadFileErrorReturn(
+        recoveryResult,
         folderManager,
       );
-      return;
+
+      if (recoveredData == null) return;
+
+      serviceData = recoveredData;
+    } else {
+      serviceData = loadFileResult.value;
     }
 
-    await saveToDb(loadFileResult.value);
+    await saveToDb(serviceData);
     await loadData();
     this.folderState.setDialogState("NONE");
 
@@ -172,24 +174,37 @@ export class FolderController {
   };
 
   private handleLoadFileErrorReturn = async (
-    result: FileRecoveryAction,
+    result: FileRecoveryResult,
     folderManager: FolderManager,
-  ) => {
+  ): Promise<null | ServiceData> => {
     switch (result.type) {
-      case "SET_DIALOG":
-        this.folderState.setDialogState(result.dialog);
-        return;
+      case "ABORTED":
+        switch (result.action.type) {
+          case "SET_DIALOG":
+            this.folderState.setDialogState(result.action.dialog);
+            return null;
 
-      case "SHOW_WARNING":
-        this.showWarningSnack?.(result.message);
-        return;
+          case "SHOW_WARNING":
+            this.showWarningSnack?.(result.action.message);
+            return null;
 
-      case "SHOW_WARNING_WITH_RETRY":
-        this.showWarningSnack?.(result.message, result.duration, {
-          label: "Retry",
-          onPress: async () => this.saveFile(folderManager),
-        });
-        return;
+          case "SHOW_WARNING_WITH_RETRY":
+            this.showWarningSnack?.(
+              result.action.message,
+              result.action.duration,
+              {
+                label: "Retry",
+                onPress: async () => this.saveFile(folderManager),
+              },
+            );
+            return null;
+
+          default:
+            assertNever(result.action);
+        }
+
+      case "RECOVERED":
+        return result.data;
 
       default:
         assertNever(result);
@@ -199,11 +214,17 @@ export class FolderController {
   private saveFile = async (folderManager: FolderManager) => {
     const result = await this.folderFileHandler.saveServiceData(folderManager);
 
-    if (result.type !== "SET_DIALOG" || result.dialog !== "NONE") {
-      this.showWarningSnack?.(
-        "Failed to save. Reload the browser whenever possible",
-      );
+    if (result.type === "RECOVERED") return;
+
+    const action = result.action;
+
+    if (action.type === "SET_DIALOG" && action.dialog === "NONE") {
+      return;
     }
+
+    this.showWarningSnack?.(
+      "Unable to save your data. Avoid refreshing or closing the browser until the issue is resolved. We recommen downloading it directly.",
+    );
   };
 
   private synchronizeFolderData = async (folderManager: FolderManager) => {

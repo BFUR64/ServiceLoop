@@ -1,19 +1,10 @@
+import type {
+  WarningSnackAction,
+  WarningSnackContextType,
+} from "@/models/types";
 import { createContext, useCallback, useState } from "react";
 import { Platform } from "react-native";
 import { Portal, Snackbar } from "react-native-paper";
-
-export type WarningSnackAction = {
-  label: string;
-  onPress: () => void | Promise<void>;
-};
-
-export type WarningSnackContextType = {
-  showWarningSnack: (
-    message: string,
-    duration?: number,
-    action?: WarningSnackAction,
-  ) => void;
-};
 
 export const WarningSnackContext =
   createContext<WarningSnackContextType | null>(null);

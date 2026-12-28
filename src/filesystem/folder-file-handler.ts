@@ -1,4 +1,4 @@
-import type { FileRecoveryAction } from "@/models/types";
+import type { FileRecoveryResult } from "@/models/types";
 import { getServiceData } from "@/state/service-data-store";
 import type { FolderManager } from "./adapters/manager/folder-manager";
 import { handleSaveFileError } from "./folder-file-error-handler";
@@ -6,13 +6,15 @@ import { handleSaveFileError } from "./folder-file-error-handler";
 export class FolderFileHandler {
   saveServiceData = async (
     folderManager: FolderManager,
-  ): Promise<FileRecoveryAction> => {
-    const result = await folderManager.provider.saveFile(getServiceData());
+  ): Promise<FileRecoveryResult> => {
+    const serviceData = getServiceData();
+
+    const result = await folderManager.provider.saveFile(serviceData);
 
     if (result.isErr()) {
       return handleSaveFileError(result.error);
     }
 
-    return { type: "SET_DIALOG", dialog: "NONE" };
+    return { type: "RECOVERED", data: serviceData };
   };
 }
