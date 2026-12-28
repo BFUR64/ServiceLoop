@@ -72,7 +72,7 @@ export default function Settings() {
             Change Folder
           </Button>
         </View>
-        <HelperText type="error" visible={noFsaAndWeb}>
+        <HelperText type="info" visible={noFsaAndWeb}>
           Unsupported browser. Folder selection is unavailable. Only manual file
           downloads and uploads are supported.
         </HelperText>
