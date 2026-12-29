@@ -1,35 +1,84 @@
-# React + TypeScript + Vite
+<div align="center">
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+# ServiceLoop
 
-Currently, two official plugins are available:
+### Keep your vehicles maintained. Keep everything organized
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Local-first vehicle maintenance tracker**
 
-## React Compiler
+[**Open Web App**](https://bfur64.github.io/ServiceLoop/)
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+<!-- Hero screenshot: screenshots/desktop.png. Replace the placeholder images in screenshots/ with real captures. -->
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+[![ServiceLoop dashboard](screenshots/desktop.png)](https://bfur64.github.io/ServiceLoop/)
 
-## Expanding the Oxlint configuration
+[![Web app](https://img.shields.io/badge/Web%20app-available-2563eb?style=flat-square)](https://bfur64.github.io/ServiceLoop/)
+[![Android](https://img.shields.io/badge/Android-in%20development-3DDC84?style=flat-square&logo=android&logoColor=white)](#platform-support)
+[![iOS](https://img.shields.io/badge/iOS-planned-000000?style=flat-square&logo=apple&logoColor=white)](#platform-support)
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+</div>
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+## Screenshots and feature highlights
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+ServiceLoop keeps your garage, schedules, and service history in one place
+
+### Your garage, at a glance
+
+Manage multiple vehicles and monitor their maintenance status
+
+![Your garage in ServiceLoop](screenshots/garage-overview.png)
+
+### Maintenance tracking
+
+Track service intervals using both mileage and elapsed time. The dashboard shows what needs attention first, and lets you record completed service with the current date and odometer in one tap
+
+![Maintenance tracking in ServiceLoop](screenshots/maintenance-tracking.png)
+
+### Your data stays yours
+
+Keep data locally and synchronize it with a folder. Changes are saved on your device and mirrored to `service-loop.json` in a folder you choose
+
+![Local storage and folder sync in ServiceLoop](screenshots/data-ownership.png)
+
+## Open the web app
+
+Launch ServiceLoop: https://bfur64.github.io/ServiceLoop/
+
+Open it in a supported browser (see [Limitations](#limitations)). On first launch, choose a folder where ServiceLoop can keep `service-loop.json`. To install it as an app, use your browser's **Install ServiceLoop** (if on Chrome)
+
+## Features
+
+- **Multi-vehicle garage**: Vehicle specs, notes, current odometer, and a separate schedule for every vehicle
+- **Tasks and maintenance**: One-off to-dos alongside recurring service with distance (km) and time (days, weeks, months, years) intervals
+- **Priority and due status**: Star important items, see remaining kilometers and days, and follow colour-coded progress bars
+- **One-tap service records**: Mark maintenance complete with today's date and the current odometer
+- **Local-first sync**: Your data is saved on your device and mirrored to `service-loop.json` in a folder you choose, with automatic conflict checks
+- **Works offline**: Installable and usable without a connection after the first load, and follows your system light/dark theme
+
+## Platform availability
+
+ServiceLoop currently runs on the web, with native Android and iOS support planned
+
+- **Web**: Available now. Installable and usable offline after the first load
+- **Android**: In development
+- **iOS**: Planned
+
+## Limitations
+
+ServiceLoop is under active development. Known limitations:
+
+- **Native mobile apps are not available yet.** Android and iOS are planned, but native builds cannot store your data yet
+- **The web app currently requires a Chromium-based desktop browser.** Firefox, Safari, and other browsers get a degraded experience
+- **No manual JSON import or export.** ServiceLoop synchronizes its data through a selected folder, but does not currently provide dedicated download or upload controls
+- **Folder synchronization is revision-based, not a merge.** ServiceLoop decides which copy is newer using a revision counter instead of combining changes. Do not edit `service-loop.json` by hand: manual edits may be overwritten or ignored. Simultaneous edits from two tabs or devices can overwrite each other with no warning
+- **ServiceLoop cannot distinguish between files.** It always uses the fixed file `service-loop.json` in the folder you choose and treats any file with that name as its data, without checking where it came from or whether its contents are valid. Picking a folder that already contains a `service-loop.json` replaces your current data with that file's contents. Renamed copies or multiple data files are not recognized
+- **Older or incompatible data files are not migrated yet.** Data files from other versions may not load or behave correctly
+- **Sync only runs while the app is open.** The folder file is checked approximately once per second. External changes are picked up during the next check while the app is running, or on the next launch if the app was closed
+
+## Contributing
+
+Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for the tech stack, local setup, data synchronization internals, coding conventions, and build instructions. Bug reports and feature requests can be filed through [GitHub Issues](https://github.com/BFUR64/ServiceLoop/issues)
+
+## License
+
+Licensed under the [GNU Affero General Public License v3.0](LICENSE)

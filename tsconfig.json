@@ -1,9 +1,5 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ],
+  "extends": "expo/tsconfig.base",
   "compilerOptions": {
     /* Core Strict Controls */
     "strict": true,
@@ -18,6 +14,16 @@
     /* Modern Architecture & Module Rules */
     "moduleDetection": "force",
     "verbatimModuleSyntax": true,
-    "exactOptionalPropertyTypes": true
-  }
+    "exactOptionalPropertyTypes": true,
+
+    "moduleSuffixes": [".web", ".native", ""],
+
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/assets/*": ["./assets/*"]
+    },
+
+    "types": ["wicg-file-system-access"]
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }
