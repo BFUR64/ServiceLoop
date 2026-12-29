@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "ServiceLoop-Expo",
-    "slug": "ServiceLoop-Expo",
+    "name": "ServiceLoop",
+    "slug": "ServiceLoop",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -22,7 +22,7 @@
       "package": "com.terrance1120.serviceloop"
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/icon.png"
     },
     "plugins": [
@@ -30,7 +30,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#000000",
+          "backgroundColor": "#232128",
           "image": "./assets/images/icon.png",
           "imageWidth": 76
         }
@@ -41,7 +41,8 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": true,
+      "baseUrl": "/ServiceLoop"
     },
     "extra": {
       "router": {
