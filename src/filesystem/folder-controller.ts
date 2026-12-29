@@ -102,7 +102,7 @@ export class FolderController {
 
     if (hasFolderAccessResult.isErr()) {
       switch (hasFolderAccessResult.error.type) {
-        case "INVALID_STATE_ERROR":
+        case "NO_FOLDER_ERROR":
           return "SELECT_FOLDER";
 
         case "WEB_FSA_ERROR":
@@ -154,7 +154,7 @@ export class FolderController {
         this.folderFileHandler.saveServiceData,
       );
 
-      const recoveredData = await this.handleLoadFileErrorReturn(
+      const recoveredData = this.resolveFileRecoveryResult(
         recoveryResult,
         folderManager,
       );
@@ -173,10 +173,10 @@ export class FolderController {
     await initFileUpdater(folderManager, this.synchronizeFolderData);
   };
 
-  private handleLoadFileErrorReturn = async (
+  private resolveFileRecoveryResult = (
     result: FileRecoveryResult,
     folderManager: FolderManager,
-  ): Promise<null | ServiceData> => {
+  ): null | ServiceData => {
     switch (result.type) {
       case "ABORTED":
         switch (result.action.type) {
@@ -231,7 +231,7 @@ export class FolderController {
     const loadFileResult = await folderManager.provider.loadFile();
 
     if (loadFileResult.isErr()) {
-      await this.handleLoadFileErrorReturn(
+      this.resolveFileRecoveryResult(
         await handleLoadFileError(
           loadFileResult.error,
           folderManager,

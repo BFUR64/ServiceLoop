@@ -3,6 +3,7 @@ import { get, set } from "idb-keyval";
 import { SUPPORTS_FSA } from "@/models/constants";
 import { err, ok, Result } from "neverthrow";
 import {
+  HasFolderAccessErrorCode,
   RequestFolderAccessErrorCode,
   type FolderPersistence,
   type HasFolderAccessError,
@@ -62,13 +63,13 @@ export class WebFolderPersistence implements FolderPersistence {
 
   async hasFolderAccess(): Promise<Result<boolean, HasFolderAccessError>> {
     if (!SUPPORTS_FSA) {
-      return err({ type: RequestFolderAccessErrorCode.WEB_FSA_ERROR });
+      return err({ type: HasFolderAccessErrorCode.WEB_FSA_ERROR });
     }
 
     const handle = this.getHandle();
 
     if (handle.isErr()) {
-      return err({ type: RequestFolderAccessErrorCode.INVALID_STATE_ERROR });
+      return err({ type: HasFolderAccessErrorCode.NO_FOLDER_ERROR });
     }
 
     const permission = await handle.value.queryPermission({

@@ -14,12 +14,12 @@ export type RequestFolderAccessError =
   | { type: typeof RequestFolderAccessErrorCode.WEB_FSA_ERROR };
 
 export const HasFolderAccessErrorCode = {
-  INVALID_STATE_ERROR: "INVALID_STATE_ERROR",
+  NO_FOLDER_ERROR: "NO_FOLDER_ERROR",
   WEB_FSA_ERROR: "WEB_FSA_ERROR",
 } as const;
 
 export type HasFolderAccessError =
-  | { type: typeof HasFolderAccessErrorCode.INVALID_STATE_ERROR }
+  | { type: typeof HasFolderAccessErrorCode.NO_FOLDER_ERROR }
   | {
       type: typeof HasFolderAccessErrorCode.WEB_FSA_ERROR;
     };
