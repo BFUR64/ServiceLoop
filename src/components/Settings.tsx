@@ -80,6 +80,7 @@ export default function Settings() {
       <View>
         <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
           <TextInput
+            style={{ flex: 1, minWidth: 0 }}
             mode="outlined"
             disabled={noFsaAndWeb}
             value={`📁 ${fileName ?? "No File Selected"}`}
