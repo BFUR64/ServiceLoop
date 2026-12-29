@@ -3,3 +3,5 @@ export const SUPPORTS_FSA =
   "showDirectoryPicker" in window &&
   "showOpenFilePicker" in window &&
   "showSaveFilePicker" in window;
+
+export const FILE_NAME = "service-loop.json";

@@ -1,3 +1,4 @@
+import { FILE_NAME } from "@/models/constants";
 import type { ServiceData } from "@/models/service-data";
 import { err, ok, type Result } from "neverthrow";
 import { type WebFolderPersistence } from "../persistence/folder-persistence.web";
@@ -9,8 +10,6 @@ import {
   type LoadFileError,
   type SaveFileError,
 } from "./file-provider.interface";
-
-export const FILE_NAME = "service-loop.json";
 
 export class WebFileProvider implements FileProvider {
   fileName: string | null;
