@@ -94,6 +94,22 @@ export class FolderController {
     await this.initializeFolderData(folderManager);
   };
 
+  saveFile = async (folderManager: FolderManager) => {
+    const result = await this.folderFileHandler.saveServiceData(folderManager);
+
+    if (result.type === "RECOVERED") return;
+
+    const action = result.action;
+
+    if (action.type === "SET_DIALOG" && action.dialog === "NONE") {
+      return;
+    }
+
+    this.showWarningSnack?.(
+      "Unable to save your data. Avoid refreshing or closing the browser until the issue is resolved. We recommen downloading it directly.",
+    );
+  };
+
   private checkFolderReadiness = async (
     folderManager: FolderManager,
   ): Promise<DialogState> => {
@@ -209,22 +225,6 @@ export class FolderController {
       default:
         assertNever(result);
     }
-  };
-
-  private saveFile = async (folderManager: FolderManager) => {
-    const result = await this.folderFileHandler.saveServiceData(folderManager);
-
-    if (result.type === "RECOVERED") return;
-
-    const action = result.action;
-
-    if (action.type === "SET_DIALOG" && action.dialog === "NONE") {
-      return;
-    }
-
-    this.showWarningSnack?.(
-      "Unable to save your data. Avoid refreshing or closing the browser until the issue is resolved. We recommen downloading it directly.",
-    );
   };
 
   private synchronizeFolderData = async (folderManager: FolderManager) => {

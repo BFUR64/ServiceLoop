@@ -1,6 +1,8 @@
 import { useFolderController } from "@/hooks/use-folder-controller";
 import { folderManager } from "@/initialization/bootstrap";
 import { SUPPORTS_FSA } from "@/models/constants";
+import { deleteFromDb } from "@/state/service-data-database";
+import { loadData } from "@/state/service-data-mutation";
 import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import {
@@ -47,6 +49,24 @@ export default function Settings() {
     setVisible(true);
   }
 
+  async function deleteData() {
+    setDialogState({
+      title: "Delete Data",
+      message:
+        "This will delete ALL of the data you have. Make sure to download your data first. This CANNOT be undone.",
+      confirmFunction: async () => {
+        if (folderManager == null) return;
+
+        setVisible(false);
+        await deleteFromDb();
+        await loadData();
+        await folderController.saveFile(folderManager);
+      },
+    });
+
+    setVisible(true);
+  }
+
   useEffect(() => {
     setFileName(folderManager?.provider.getFileName() ?? null);
   }, []);
@@ -82,6 +102,7 @@ export default function Settings() {
         <Button
           mode="contained"
           style={{ backgroundColor: `${theme.colors.error}` }}
+          onPress={deleteData}
         >
           Clear App Data
         </Button>
