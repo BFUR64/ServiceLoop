@@ -22,7 +22,7 @@
       "package": "com.terrance1120.serviceloop"
     },
     "web": {
-      "themeColor": "#232128",
+      "themeColor": "#1C1B1F",
       "backgroundColor": "#232128",
       "output": "single",
       "favicon": "./assets/images/icon.png"

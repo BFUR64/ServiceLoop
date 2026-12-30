@@ -1,12 +1,12 @@
 {
   "name": "ServiceLoop",
   "short_name": "ServiceLoop",
-  "description": "Motorcycle service record manager",
-  "start_url": ".",
-  "scope": "/",
+  "description": "Vehicle-agnostic servicing app",
+  "start_url": "/ServiceLoop/",
+  "scope": "/ServiceLoop/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#232128",
+  "background_color": "#232128",
+  "theme_color": "#1C1B1F",
   "icons": [
     {
       "src": "/icons/pwa-192x192.png",
