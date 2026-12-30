@@ -36,20 +36,10 @@ git clone https://github.com/BFUR64/ServiceLoop.git
 cd ServiceLoop
 npm install
 npx run build:web
-npx expo serve
+python preview.py
 ```
 
 When the app loads, choose a folder for your local data. ServiceLoop reads and writes `service-loop.json`
-
-### Production web build
-
-```bash
-npm run build:web
-```
-
-This exports the web app with `expo export -p web` into `dist/` and generates the service worker (`dist/sw.js`) with Workbox. Pushing to `main` automatically builds and deploys the web app to GitHub Pages via [`.github/workflows/static.yml`](.github/workflows/static.yml)
-
-> The web build is configured for GitHub Pages under the `/ServiceLoop` base path (see `experiments.baseUrl` in `app.json`, `public/index.html`, and `workbox-config.js`), however, `npx expo serve` will always run at the root URL
 
 ## Data synchronization
 
@@ -138,7 +128,7 @@ Because the comparison is purely numeric, synchronization assumes `service-loop.
 ### Dependencies and native configuration
 
 - Install Expo and React Native packages with `npx expo install <package>` so SDK-compatible versions are selected
-- This project targets **Expo SDK 58**; check the [versioned Expo docs](https://docs.expo.dev/versions/v58.0.0/) rather than relying on memory, since Expo APIs change between SDKs
+- This project targets **Expo SDK 58**; check the [versioned Expo docs](https://docs.expo.dev/versions/v58.0.0/)
 - Configure native behavior in `app.json` and config plugins
 
 ### Data and synchronization
@@ -155,9 +145,10 @@ Run these before opening a pull request:
 npx expo lint
 npx tsc --noEmit
 npm run build:web
+python preview.py
 ```
 
-The last command is the production web build. Run it if your changes touch web bundling, routing, PWA files, or service worker config
+It will open a link to `http://localhost:8080/ServiceLoop` for testing purposes
 
 There is no automated test suite yet. Manually verify affected flows in a Chromium-based browser. For example: adding/editing vehicles and items, maintenance due calculations, marking service complete, folder selection and permission recovery, and folder sync
 

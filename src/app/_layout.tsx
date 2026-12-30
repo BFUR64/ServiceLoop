@@ -63,6 +63,9 @@ export default function RootLayout() {
               screenOptions={{
                 headerTintColor: theme.colors.onSurface,
                 headerStyle: { backgroundColor: theme.colors.background },
+                contentStyle: {
+                  backgroundColor: isDark ? "#25232A" : "#F7F3F9",
+                }, // Derived from `<Surface elevation={1} />`
                 headerShadowVisible: !isWeb,
                 headerRight: () =>
                   isDashboard &&
