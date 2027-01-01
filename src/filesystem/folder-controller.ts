@@ -84,7 +84,15 @@ export class FolderController {
 
     const dialog = await this.checkFolderReadiness(folderManager);
 
-    if (dialog === "WEB_FSA_MODE") return;
+    if (dialog === "WEB_FSA_MODE") {
+      this.showWarningSnack?.(
+        "You are using an unsupported browser. For the best experience, use a Chromium-based browser. Currently, only the Download and Upload features are available.",
+        10000,
+      );
+
+      await loadData();
+      return;
+    }
 
     if (dialog !== "NONE") {
       this.folderState.setDialogState(dialog);
@@ -122,11 +130,6 @@ export class FolderController {
           return "SELECT_FOLDER";
 
         case "WEB_FSA_ERROR":
-          // Web mode will use upload/download actions
-          this.showWarningSnack?.(
-            "You are using an unsupported browser. For the best experience, use a Chromium-based browser. Currently, only the Download and Upload features are available.",
-            10000,
-          );
           return "WEB_FSA_MODE";
 
         default:

@@ -57,6 +57,12 @@ export default function Settings() {
       confirmFunction: async () => {
         if (folderManager == null) return;
 
+        if (noFsaAndWeb) {
+          await deleteFromDb();
+          await loadData();
+          return;
+        }
+
         setVisible(false);
         await deleteFromDb();
         await loadData();
