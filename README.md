@@ -70,9 +70,8 @@ ServiceLoop is under active development. Known limitations:
 - **Native mobile apps are not available yet.** Android and iOS are planned, but native builds cannot store your data yet
 - **The web app currently requires a Chromium-based desktop browser.** Firefox, Safari, and other browsers get a degraded experience
 - **No manual JSON import or export.** ServiceLoop synchronizes its data through a selected folder, but does not currently provide dedicated download or upload controls
-- **Folder synchronization is revision-based, not a merge.** ServiceLoop decides which copy is newer using a revision counter instead of combining changes. Do not edit `service-loop.json` by hand: manual edits may be overwritten or ignored. Simultaneous edits from two tabs or devices can overwrite each other with no warning
+- **Folder synchronization is revision-based, not a merge.** ServiceLoop decides which copy is newer using a revision counter instead of combining changes. Do not edit `service-loop.json` by hand: manual edits will be ignored unless you bump the revision counter. Simultaneous edits from two tabs or devices can overwrite each other with no warning
 - **ServiceLoop cannot distinguish between files.** It always uses the fixed file `service-loop.json` in the folder you choose and treats any file with that name as its data, without checking where it came from or whether its contents are valid. Picking a folder that already contains a `service-loop.json` replaces your current data with that file's contents. Renamed copies or multiple data files are not recognized
-- **Older or incompatible data files are not migrated yet.** Data files from other versions may not load or behave correctly
 - **Sync only runs while the app is open.** The folder file is checked approximately once per second. External changes are picked up during the next check while the app is running, or on the next launch if the app was closed
 
 ## Contributing
